@@ -58,7 +58,7 @@ export const READY_OPTIONS: Record<string, Partial<ReadyOptions>> = {
   // These two agents are reached directly (/agent/…), not through a runtime base path.
   'generative-ui-state-rendering': { warmPaths: [] },
   'shared-state-streaming': { warmPaths: [] },
-  'custom-look-and-feel-slots': { inputSelector: 'text=Show my open tickets' },
+  'custom-look-and-feel-slots': { inputSelector: 'button.welcome-action' }, // plain CSS: page-ready also runs it through document.querySelector
   'custom-look-and-feel-headless-ui': { inputSelector: A.HEADLESS_INPUT },
   'programmatic-control': { inputSelector: '[data-testid="run-agent"]' },
 };
