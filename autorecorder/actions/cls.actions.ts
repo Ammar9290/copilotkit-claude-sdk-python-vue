@@ -39,18 +39,11 @@ async function textOf(page: Page, selector: string): Promise<string> {
 
 // ── Basics / Custom look and feel ───────────────────────────────────────────
 
-/** Prebuilt Components: reply + 👍 in CopilotChat, then the Sidebar and Popup tabs. */
+/** Prebuilt Components: the "Summarize" starter suggestion, then the reply. */
 export const runPrebuiltAction: PageActionHandler = async (page, config) => {
-  const base = await sendPrompt(page, config.prompt);
-  await awaitReply(page, waitOf(config), base);
-  await clickOn(page, page.locator('button[aria-label="Good response"]').last(), '👍');
-  await expectVisible(page, '[data-testid="chat-events"]:has-text("feedback")', 'Thumbs-up never reached the feedback handler', 10000);
-  for (const tab of ['CopilotSidebar', 'CopilotPopup']) {
-    await clickOn(page, page.locator(`[data-tab="${tab}"]`), tab);
-    await sleep(1500);
-    await clickOn(page, page.locator('.custom-launcher').last(), `${tab} launcher`);
-    await sleep(2000);
-  }
+  const before = await page.locator(ASSISTANT).count();
+  await clickOn(page, page.locator('button:has-text("Summarize")').first(), '"Summarize" suggestion');
+  await awaitReply(page, waitOf(config), before);
 };
 
 /** Slots: the custom welcome screen's button; replies carry the toolbar-items badge. */

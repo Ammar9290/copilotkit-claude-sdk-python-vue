@@ -51,16 +51,16 @@ export const PAGES = definePages([
     "docPath": "prebuilt-components",
     "route": "prebuilt-components",
     "ideFile": "frontend/src/pages/prebuilt-components/Demo.vue",
-    "startLine": 60,
-    "endLine": 69,
+    "startLine": 19,
+    "endLine": 23,
     "extraTabs": [
       {
-        "filePath": "frontend/src/pages/prebuilt-components/Demo.vue",
-        "startLine": 80,
-        "endLine": 94
+        "filePath": "frontend/src/pages/prebuilt-components/Suggestions.vue",
+        "startLine": 16,
+        "endLine": 22
       }
     ],
-    "prompt": "Write me a haiku about Vue.",
+    "prompt": "Summarize this page",
     "waitAfterPromptMs": 4000
   },
   {

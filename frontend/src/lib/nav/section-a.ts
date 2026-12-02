@@ -37,40 +37,29 @@ export const basics: RouteMeta[] = [
     title: "Prebuilt Components",
     docPath: "prebuilt-components",
     summary:
-      "`CopilotChat`, `CopilotSidebar` and `CopilotPopup` on one agent, one tab each, with starter suggestions from `useConfigureSuggestions`. The sub-pages are folded in: chat events, sidebar `default-open`/`width`, popup `width`/`height`/`click-outside-to-close`, the custom `#toggle-button` launcher (open/close), and 👍/👎 feedback through `message-view` → `assistant-message`.",
+      "The page's drop-in `CopilotChat agent-id=…` under `CopilotKitProvider`, with the “Summarize” starter suggestion from `useConfigureSuggestions`. The chat / sidebar / popup / chat-controls sub-pages were removed from the docs on 2026-12-02, so their tabs and the feedback sample are gone.",
     status: "working",
     statusNote:
-      "Verified: all three surfaces stream replies. Suggestion pills, @select-suggestion/@submit-message, @thumbs-up/@thumbs-down and the custom toggle-button (isOpen/toggle) all work.",
+      "Verified: CopilotChat streams replies and the suggestion pill works.",
     hasDemo: true,
     agentId: "prebuilt-components",
     runtimePath: "/api/copilotkit",
     tryIt: {
-      prompts: ["Write me a haiku about Vue.", "Name one planet."],
+      prompts: ["(click the Summarize pill)", "Write me a haiku about Vue."],
       expect:
-        "CopilotChat tab: the reply streams in, and 👍/👎 add `feedback {messageId, value}` lines to the Chat events panel. Sidebar tab: the bottom-left button reads Close sidebar / Open sidebar and toggles the dock. Popup tab: “Ask the assistant” opens the window, the button becomes “Close chat”, and clicking outside closes it.",
-      fail: "No suggestion pills on the welcome screen, or the feedback log stays empty after clicking 👍.",
+        "A “Summarize” pill shows on the welcome screen; clicking it sends “Summarize this page” and the reply streams in.",
+      fail: "No suggestion pill on the welcome screen, or no reply streams in.",
     },
     sources: P(
       "/prebuilt-components",
-      "frontend/src/pages/prebuilt-components/ChatWithFeedback.vue",
       "frontend/src/pages/prebuilt-components/Suggestions.vue",
       BACKEND,
     ),
     notes: [
       {
-        title: "Sub-pages folded into this demo",
-        tone: "info",
-        html: "<b>chat</b>: <code>agent-id</code>, <code>auto-scroll</code>, and the <code>@submit-message</code>, <code>@select-suggestion</code> and <code>@stop</code> events, logged on screen. <b>sidebar</b>: <code>:default-open=\"true\"</code>, <code>:width</code>, <code>#toggle-button</code>. <b>popup</b>: <code>:default-open=\"false\"</code>, <code>width</code>/<code>height</code>, <code>click-outside-to-close</code>, <code>#toggle-button</code>. <b>chat-controls</b>: the <code>#toggle-button=\"{ isOpen, toggle }\"</code> sample and the <code>ChatWithFeedback.vue</code> sample. In that sample, <code>analytics.track</code> is replaced by an on-screen log.",
-      },
-      {
         title: "Suggestions need consumerAgentId to show before the first message",
         tone: "warn",
-        html: "The page names <code>useConfigureSuggestions</code> but shows no config. With the default consumer (<code>\"*\"</code>), the Vue composable reloads suggestions only for agents that are already registered when it mounts. The runtime's agents arrive after <code>/info</code>, so the pills appeared only <i>after</i> the first reply, never on the welcome screen. Setting <code>consumerAgentId: \"prebuilt-components\"</code> (a documented field) makes them show from the start.",
-      },
-      {
-        title: "Same conversation across tabs",
-        tone: "info",
-        html: "All three surfaces use the same <code>agent-id</code> under one provider, so they share one agent instance and one thread. A reply from the Sidebar tab is still there when you open the Popup.",
+        html: "The page's config (one “Summarize” suggestion) is used verbatim. With the default consumer (<code>\"*\"</code>), the Vue composable reloads suggestions only for agents that are already registered when it mounts. The runtime's agents arrive after <code>/info</code>, so the pills appeared only <i>after</i> the first reply, never on the welcome screen. Setting <code>consumerAgentId: \"prebuilt-components\"</code> (a documented field) makes them show from the start.",
       },
     ],
   },

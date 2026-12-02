@@ -191,9 +191,9 @@ export const hitl: RouteMeta[] = [
     agentId: "human-in-the-loop",
     runtimePath: "/api/copilotkit",
     tryIt: {
-      prompts: ["Book an intro call about the Q3 roadmap with Alice from Sales.", "(click a time slot)"],
+      prompts: ["Book an intro call about the Q3 roadmap with Alice from Sales.", "(click Tomorrow at 09:00)"],
       expect:
-        "A violet “Pick a time” card appears with four slots. After a click it shows “Picked: …” and the agent confirms that time.",
+        "A card “Pick a time for …” appears with one “Tomorrow at 09:00” button. After the click the agent confirms 09:00.",
       fail: "The card never shows buttons (stuck on “Preparing…”), or the agent never replies after the click.",
     },
     sources: P(
@@ -204,9 +204,9 @@ export const hitl: RouteMeta[] = [
     ),
     notes: [
       {
-        title: "TimePickerCard is not published",
+        title: "TimePickerCard is printed verbatim",
         tone: "info",
-        html: "The page passes <code>render: TimePickerCard</code> but never shows the component, only that it may use static candidate slots. <code>TimePickerCard.vue</code> is repo-authored (NOT DOC CODE). It takes the render props <code>args</code> / <code>status</code> / <code>respond</code> and answers with <code>{ chosen_time }</code>.",
+        html: "Since 2026-12-02 the page prints <code>src/components/TimePickerCard.vue</code>. It is copied verbatim: props <code>args</code> / <code>respond</code>, one <b>Tomorrow at 09:00</b> button that is disabled until <code>respond</code> exists and answers with <code>{ chosen_time: '09:00' }</code>. The harness's own four-slot picker was removed.",
       },
       {
         title: "`render: TimePickerCard` fails vue-tsc as printed",
@@ -225,7 +225,7 @@ export const hitl: RouteMeta[] = [
     title: "Governed Action Approval UI",
     docPath: "human-in-the-loop/governed-actions",
     summary:
-      "A `GovernedAction` envelope (`id`, `summary`, `tool`, `reference`, `verdict`, `arguments`) gated two ways. `useInterrupt({ renderInChat: false })` reads `interrupt.metadata.action`. `useHumanInTheLoop(\"approve_governed_action\")` renders `GovernedActionCard`, which auto-resolves `allow` / `deny` and asks the user on `require_approval`.",
+      "A `GovernedAction` envelope (`id`, `summary`, `tool`, `reference`, `verdict`, `arguments`) gated two ways. `useInterrupt({ renderInChat: false })` reads `interrupt.metadata.action`. `useHumanInTheLoop(\"approve_governed_action\")` renders `GovernedActionCard`, which auto-rejects `deny` and asks the user on `allow` and `require_approval` (the card never approves without a click).",
     status: "partial",
     statusNote:
       "require_approval works: Approve and Reject both resume the run. allow and deny don't: the card shows “Allowed/Blocked by policy · Decision sent.”, but the run never resumes and no follow-up request is sent. The useInterrupt panel never receives an interrupt.",
@@ -240,7 +240,7 @@ export const hitl: RouteMeta[] = [
       ],
       expect:
         "Email: an amber card shows “User approval required”, the tool, reference and arguments. After Approve, the agent says the email would now be sent. Discount: the card shows “Blocked by policy”.",
-      fail: "Observed for allow/deny: the card shows “Decision sent.” and the chat stops there. No agent reply follows.",
+      fail: "Observed for deny: the card shows “Blocked by policy · Decision sent.” and the chat stops there. No agent reply follows.",
     },
     sources: P(
       "/human-in-the-loop/governed-actions",
@@ -251,9 +251,9 @@ export const hitl: RouteMeta[] = [
     ),
     notes: [
       {
-        title: "Auto-resolve for allow / deny never reaches the agent",
+        title: "Auto-reject for deny never reaches the agent",
         tone: "warn",
-        html: "The page's card calls <code>respond</code> from a <code>watchEffect</code> as soon as <code>verdict</code> is <code>allow</code> or <code>deny</code> and <code>respond</code> exists. In <code>@copilotkit/vue</code> 1.87.0, the HITL <code>respond</code> is <code>async (v) =&gt; { if (resolver) … }</code>. It does nothing unless the tool handler has already stored its promise resolver. The card switches to “Decision sent.” (<code>submitted = true</code>, so it never retries). But no <code>TOOL_CALL_RESULT</code> and no follow-up <code>/run</code> POST were sent in either case, while a human click on the same card resumes normally. Likely cause: core emits <code>onToolExecutionStart</code>, which flips the render to <code>Executing</code>, and awaits subscribers <em>before</em> calling <code>tool.handler</code>. The watcher fires in that gap. Kept as printed.",
+        html: "Since 2026-12-02 the page no longer auto-approves <code>allow</code>: that verdict now shows Approve / Reject like <code>require_approval</code>. Only <code>deny</code> still auto-submits. The card calls <code>respond</code> from a <code>watchEffect</code> as soon as <code>verdict</code> is <code>deny</code> and <code>respond</code> exists. In <code>@copilotkit/vue</code> 1.87.0, the HITL <code>respond</code> is <code>async (v) =&gt; { if (resolver) … }</code>. It does nothing unless the tool handler has already stored its promise resolver. The card switches to “Decision sent.” (<code>submitted = true</code>, so it never retries). But no <code>TOOL_CALL_RESULT</code> and no follow-up <code>/run</code> POST were sent (observed for allow and deny before the change), while a human click on the same card resumes normally. Likely cause: core emits <code>onToolExecutionStart</code>, which flips the render to <code>Executing</code>, and awaits subscribers <em>before</em> calling <code>tool.handler</code>. The watcher fires in that gap. Kept as printed.",
       },
       {
         title: "useInterrupt half: no interrupt ever arrives",
