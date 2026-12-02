@@ -23,11 +23,12 @@
    "group": "Quickstart",
    "child": false,
    "docPath": "quickstart",
-   "reachable": "sidebar",
+   "reachable": "in-content",
    "status": "✅",
    "findings": [],
    "notes": [
-    "Team doc: ✅ WORKING. CHANGED: the Quickstart's BuiltInAgent default is an HttpAgent to the Python ClaudeAgentAdapter, per the page's own \"Already have an agent?\" callout."
+    "Team doc: ✅ WORKING. CHANGED: the Quickstart's BuiltInAgent default is an HttpAgent to the Python ClaudeAgentAdapter, per the page's own \"Already have an agent?\" callout.",
+    "Drift 2026-12-02: no longer in the docs sidebar; linked from the content of the Inspector page (/vue/claude-sdk-python/inspector). Still tested (in-content)."
    ],
    "probed": false,
    "links": [
@@ -107,11 +108,12 @@
    "group": "Chat",
    "child": true,
    "docPath": "programmatic-control",
-   "reachable": "sidebar",
+   "reachable": "none",
    "status": "✅",
    "findings": [],
    "notes": [
-    "Not in the team doc; status from the source harness's own status data (QA-RULES §8/§8a): ✅ working."
+    "Not in the team doc; status from the source harness's own status data (QA-RULES §8/§8a): ✅ working.",
+    "Drift 2026-12-02: no longer in the docs sidebar nor linked from any page: reachable none, dropped from recording; harness code kept."
    ],
    "probed": false,
    "links": [

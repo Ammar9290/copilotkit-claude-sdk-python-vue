@@ -61,7 +61,7 @@ const messages = computed(() => agent.value?.messages ?? []);
 </script>
 
 <template>
-  <div class="flex h-full flex-col gap-4 p-6">
+  <div class="flex max-h-[45vh] flex-col gap-4 p-6">
     <div class="flex gap-2">
       <!-- [!code highlight:2] -->
       <button
@@ -91,7 +91,7 @@ const messages = computed(() => agent.value?.messages ?? []);
       </section>
       <section class="min-h-0 overflow-y-auto rounded-lg border border-slate-200 p-3 dark:border-slate-800">
         <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">agent.messages</p>
-        <p v-if="messages.length === 0" class="mt-2 text-sm text-slate-400">No messages yet. There is no composer; press Run agent.</p>
+        <p v-if="messages.length === 0" class="mt-2 text-sm text-slate-400">No messages yet. Press Run agent.</p>
         <article
           v-for="m in messages"
           :key="m.id"

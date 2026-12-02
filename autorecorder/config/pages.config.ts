@@ -81,7 +81,7 @@ export const PAGES = definePages([
       {
         "filePath": "frontend/src/pages/custom-look-and-feel/slots/Demo.vue",
         "startLine": 76,
-        "endLine": 82
+        "endLine": 87
       }
     ],
     "prompt": "(click) Show my open tickets",

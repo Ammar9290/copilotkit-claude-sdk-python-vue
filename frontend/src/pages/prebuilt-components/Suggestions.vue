@@ -2,8 +2,8 @@
 /**
  * "Starter suggestions": `useConfigureSuggestions` in a child of
  * `CopilotKitProvider`, so the nearest chat surface picks the config up.
- * The page names the composable but shows no config, so these two pills are
- * this harness's own.
+ * CHANGED: doc (2026-12-02) now prints the config; its suggestion is used
+ * verbatim (the harness's own two pills removed).
  *
  * `consumerAgentId` is set on purpose. With the default ("*"), the Vue
  * composable reloads suggestions only for agents already registered when it
@@ -14,12 +14,11 @@
 import { useConfigureSuggestions } from "@copilotkit/vue/v2";
 
 useConfigureSuggestions({
-  consumerAgentId: "prebuilt-components",
+  consumerAgentId: "prebuilt-components", // ADDED: see note above
   suggestions: [
-    { title: "Write a haiku", message: "Write me a haiku about Vue." },
-    { title: "What can you do?", message: "Tell me in one sentence what you can do." },
+    { title: "Summarize", message: "Summarize this page" },
   ],
-  available: "always",
+  available: "always", // ADDED: keep the pill visible after the first reply
 });
 </script>
 

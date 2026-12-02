@@ -34,7 +34,7 @@ function submitDecision(approved: boolean) {
 }
 
 watchEffect(() => {
-  if (props.args.verdict === "allow") submitDecision(true);
+  // CHANGED: doc (2026-12-02) no longer auto-approves verdict "allow"; only "deny" auto-submits.
   if (props.args.verdict === "deny") submitDecision(false);
 });
 
@@ -48,9 +48,8 @@ const extra = computed(() => props.args as { tool?: string; arguments?: Record<s
     data-testid="governed-card"
     :data-verdict="props.args.verdict"
   >
-    <p v-if="props.args.verdict === 'allow'" class="font-semibold text-emerald-700" data-testid="governed-allow">Allowed by policy</p>
-    <p v-else-if="props.args.verdict === 'deny'" class="font-semibold text-rose-700" data-testid="governed-deny">Blocked by policy</p>
-    <p v-else-if="props.args.verdict" class="font-semibold">User approval required</p>
+    <!-- CHANGED: doc (2026-12-02) shows only "Blocked by policy"; the allow / approval-required lines were removed. -->
+    <p v-if="props.args.verdict === 'deny'" class="font-semibold text-rose-700" data-testid="governed-deny">Blocked by policy</p>
     <p class="mt-1">{{ props.args.summary ?? "Preparing approval…" }}</p>
     <p v-if="extra.tool" class="mt-1 text-xs">
       Tool: <code>{{ extra.tool }}</code> · Reference: <code>{{ props.args.reference }}</code>
@@ -58,7 +57,7 @@ const extra = computed(() => props.args as { tool?: string; arguments?: Record<s
     <pre v-if="extra.arguments" class="mt-2 whitespace-pre-wrap rounded bg-white/70 p-2 text-xs dark:bg-slate-900">{{
       JSON.stringify(extra.arguments, null, 2)
     }}</pre>
-    <div v-if="ready && !submitted && props.args.verdict === 'require_approval'" class="mt-3 flex gap-2">
+    <div v-if="ready && !submitted && props.args.verdict !== 'deny'" class="mt-3 flex gap-2">
       <button class="rounded-md bg-emerald-600 px-3 py-1 text-white" data-testid="governed-approve" @click="submitDecision(true)">
         Approve and run
       </button>

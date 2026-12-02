@@ -14,6 +14,12 @@ Stack: `@copilotkit/vue` 1.90.2 (declared ^1.90.2) · `@copilotkit/runtime` 1.90
 - [Shared State](https://docs.copilotkit.ai/vue/claude-sdk-python/shared-state): the notes tool the page uses is missing and never defined.
 - [Agent Read-Only Context](https://docs.copilotkit.ai/vue/claude-sdk-python/shared-state/agent-readonly): a small code snippet is missing on the page.
 
+## Doc drift 2026-12-02
+
+- 22 pages under /vue/claude-sdk-python were removed from the docs (doc page removed 2026-12-02): auth, built-in-agent, custom-look-and-feel/css, generative-ui/a2ui (+ dynamic-schema, fixed-schema), generative-ui/components (+ catalogs, from-a2ui, markdown-mode, standard-catalog, state-and-actions, surfaces, theming, transports), generative-ui/hashbrown, generative-ui/json-render, generative-ui/open-generative-ui, prebuilt-components/chat, chat-controls, popup, sidebar. None had an `assignment.json` row or recorder entry, so nothing is retired from recording; their leftover route code stays in the harness.
+- `generative-ui` moved to `generative-ui/tool-based` (already the tracked docPath).
+- Reachability: Quickstart sidebar -> in-content (linked from the Inspector page); Programmatic Control sidebar -> none (no longer linked; not recorded, findings closed, code kept).
+
 ## Build-only
 
 None (`vue-tsc --noEmit` and `vite build` pass).
