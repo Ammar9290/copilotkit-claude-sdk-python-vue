@@ -35,6 +35,8 @@ export const ACTION_MAP: Record<string, PageActionHandler> = {
   'shared-state-agent-readonly': A.runAgentReadonlyAction,
   'human-in-the-loop': A.runHitlAction,
   'human-in-the-loop-governed-actions': A.runGovernedAction,
+  'human-in-the-loop-useinterrupt': A.runUseInterruptAction,
+  'human-in-the-loop-headless': A.runHeadlessInterruptAction,
   'multi-agent-subagents': A.runSubagentsAction,
 
 };

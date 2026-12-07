@@ -289,6 +289,32 @@ export const PAGES = definePages([
     "waitAfterPromptMs": 4000
   },
   {
+    "id": "human-in-the-loop-useinterrupt",
+    "name": "Pausing the Agent for Input",
+    "videoName": "PausingTheAgentForInput",
+    "docPath": "human-in-the-loop/useInterrupt",
+    "route": "human-in-the-loop/useInterrupt",
+    "ideFile": "frontend/src/pages/human-in-the-loop/useInterrupt/MeetingTool.vue",
+    "startLine": 1,
+    "endLine": 16,
+    "extraTabs": [{"filePath":"frontend/src/pages/human-in-the-loop/useInterrupt/MeetingPicker.vue","startLine":1,"endLine":22}],
+    "prompt": "Book a call about the Q3 roadmap.",
+    "waitAfterPromptMs": 4000
+  },
+  {
+    "id": "human-in-the-loop-headless",
+    "name": "Headless Interrupts",
+    "videoName": "HeadlessInterrupts",
+    "docPath": "human-in-the-loop/headless",
+    "route": "human-in-the-loop/headless",
+    "ideFile": "frontend/src/pages/human-in-the-loop/headless/HeadlessApprovalPanel.vue",
+    "startLine": 1,
+    "endLine": 29,
+    "extraTabs": [{"filePath":"frontend/src/pages/human-in-the-loop/headless/ApprovalBridge.vue","startLine":1,"endLine":24}],
+    "prompt": "Delete the staging database.",
+    "waitAfterPromptMs": 4000
+  },
+  {
     "id": "multi-agent-subagents",
     "name": "SubAgents",
     "videoName": "SubAgents",

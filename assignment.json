@@ -386,7 +386,7 @@
    "status": "N/A",
    "findings": [],
    "notes": [
-    "Not in the team doc and no route in this harness (source snapshot predates the page): not built, not filmed."
+    "Built 2026-12-07 from the live page (verbatim); awaiting CI probe."
    ],
    "probed": false,
    "links": []
@@ -402,7 +402,7 @@
    "status": "N/A",
    "findings": [],
    "notes": [
-    "Not in the team doc and no route in this harness: not built, not filmed."
+    "Built 2026-12-07 from the live page (verbatim); awaiting CI probe."
    ],
    "probed": false,
    "links": []
@@ -439,7 +439,7 @@
    "status": "N/A",
    "findings": [],
    "notes": [
-    "Not in the team doc and no route in this harness: not built, not filmed."
+    "Live page has code (navigator.modelContext WebMCP tools) but needs a WebMCP-enabled browser that CI and the probe lack: untestable here, kept N/A, not built (2026-12-07)."
    ],
    "probed": false,
    "links": []

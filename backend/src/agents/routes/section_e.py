@@ -75,6 +75,18 @@ AGENTS = {
     "human-in-the-loop-governed-actions": build_adapter(
         "human-in-the-loop-governed-actions", _GOVERNED
     ),
+    # ADDED: Pausing the Agent for Input / Headless Interrupts publish no backend
+    # beyond "the agent is instructed to call the frontend tool".
+    "human-in-the-loop-useinterrupt": build_adapter(
+        "human-in-the-loop-useinterrupt",
+        _SHORT + " When the user wants to book or schedule a call or meeting, call the "
+        "schedule_meeting tool and then confirm the time they picked.",
+    ),
+    "human-in-the-loop-headless": build_adapter(
+        "human-in-the-loop-headless",
+        _SHORT + " Before any destructive or side-effecting action, call request_approval "
+        "with a one-line reason, then say whether it was approved (the action is simulated).",
+    ),
 }
 
 

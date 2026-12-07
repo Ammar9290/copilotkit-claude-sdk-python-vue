@@ -158,6 +158,22 @@ export const runFrontendToolsAction: PageActionHandler = async (page, config) =>
 
 // ── Shared state / HITL / Sub-agents ────────────────────────────────────────
 
+export const runUseInterruptAction: PageActionHandler = async (page, config) => {
+  const btn = 'button:has-text("Tomorrow at 09:00"):not([disabled])';
+  await promptFor(page, config.prompt, btn, 'Meeting picker never appeared');
+  const before = await page.locator(ASSISTANT).count();
+  await clickOn(page, page.locator(btn).last(), '"Tomorrow at 09:00"');
+  await awaitReply(page, waitOf(config), before);
+};
+
+export const runHeadlessInterruptAction: PageActionHandler = async (page, config) => {
+  const btn = 'section button:has-text("Approve")';
+  await promptFor(page, config.prompt, btn, 'Headless approval panel never appeared');
+  const before = await page.locator(ASSISTANT).count();
+  await clickOn(page, page.locator(btn).first(), '"Approve"');
+  await awaitReply(page, waitOf(config), before);
+};
+
 /** Broken in the nav on this machine (raw Messages API, needs ANTHROPIC_API_KEY) — fails on the note. */
 export const runSharedStateAction: PageActionHandler = async (page, config) => {
   await clickOn(page, page.locator('[data-testid="tone-concise"]'), '"concise" tone');

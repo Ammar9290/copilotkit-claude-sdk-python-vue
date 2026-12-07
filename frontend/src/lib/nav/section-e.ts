@@ -267,6 +267,32 @@ export const hitl: RouteMeta[] = [
       },
     ],
   },
+  {
+    path: "/human-in-the-loop/useInterrupt",
+    title: "Pausing the Agent for Input",
+    docPath: "human-in-the-loop/useInterrupt",
+    summary: "The page's Vue path for this adapter: `useHumanInTheLoop({ name: \"schedule_meeting\", render: MeetingPicker })`; the picker's `respond(...)` resumes the run.",
+    status: "working",
+    hasDemo: true,
+    agentId: "human-in-the-loop-useinterrupt",
+    runtimePath: "/api/copilotkit",
+    tryIt: { prompts: ["Book a call about the Q3 roadmap.", "(click Tomorrow at 09:00)"], expect: "A picker with Tomorrow at 09:00 appears; after the click the agent confirms 09:00.", fail: "No picker, or no reply after the click." },
+    sources: P("/human-in-the-loop/useInterrupt", "frontend/src/pages/human-in-the-loop/useInterrupt/MeetingTool.vue", "frontend/src/pages/human-in-the-loop/useInterrupt/MeetingPicker.vue", "backend/src/agents/routes/section_e.py"),
+    notes: [],
+  },
+  {
+    path: "/human-in-the-loop/headless",
+    title: "Headless Interrupts",
+    docPath: "human-in-the-loop/headless",
+    summary: "`useHumanInTheLoop(\"request_approval\")` with a render component that only bridges `respond` into a shared ref; the Approve / Reject panel lives outside the chat.",
+    status: "working",
+    hasDemo: true,
+    agentId: "human-in-the-loop-headless",
+    runtimePath: "/api/copilotkit",
+    tryIt: { prompts: ["Delete the staging database.", "(click Approve)"], expect: "The panel shows the reason with Approve / Reject; after Approve the agent continues.", fail: "No panel, or no reply after the click." },
+    sources: P("/human-in-the-loop/headless", "frontend/src/pages/human-in-the-loop/headless/HeadlessApprovalPanel.vue", "frontend/src/pages/human-in-the-loop/headless/ApprovalBridge.vue", "frontend/src/pages/human-in-the-loop/headless/approval-store.ts", "backend/src/agents/routes/section_e.py"),
+    notes: [],
+  },
 ];
 
 export const subagents: RouteMeta[] = [
