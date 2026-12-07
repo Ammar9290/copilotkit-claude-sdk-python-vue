@@ -236,18 +236,17 @@
       "child": true,
       "docPath": "generative-ui/state-rendering",
       "reachable": "sidebar",
-      "status": "✅",
-      "findings": [],
+      "status": "❌",
+      "findings": [
+        2
+      ],
       "notes": [
-        "Team doc: ✅ (the source harness had ❌ without ANTHROPIC_API_KEY; the team doc wins)."
+        "Team doc: ✅ (the source harness had ❌ without ANTHROPIC_API_KEY; the team doc wins).",
+        "Issue: Agent state never reaches the progress panel. CI probe failed 2/2 and the recording failed (2026-12-07; ANTHROPIC key with credit). FINDINGS.md #2."
       ],
       "probed": false,
-      "links": [
-        {
-          "clip": "CLS-vue-11-StateRendering",
-          "loom": null
-        }
-      ]
+      "links": [],
+      "clip": null
     },
     {
       "id": "generative-ui-mcp-apps",
@@ -362,18 +361,17 @@
       "child": true,
       "docPath": "human-in-the-loop",
       "reachable": "sidebar",
-      "status": "✅",
-      "findings": [],
+      "status": "❌",
+      "findings": [
+        3
+      ],
       "notes": [
-        "Team doc: ✅."
+        "Team doc: ✅.",
+        "Issue: The time picker never appears (waited 240s), so the HITL flow can't be completed. CI probe failed 2/2 and the recording failed (2026-12-07; ANTHROPIC key with credit). FINDINGS.md #3."
       ],
       "probed": false,
-      "links": [
-        {
-          "clip": "CLS-vue-17-HITLOverview",
-          "loom": null
-        }
-      ]
+      "links": [],
+      "clip": null
     },
     {
       "id": "human-in-the-loop-useinterrupt",

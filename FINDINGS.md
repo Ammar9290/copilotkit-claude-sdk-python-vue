@@ -9,6 +9,14 @@ Stack: `@copilotkit/vue` 1.90.2 (declared ^1.90.2) · `@copilotkit/runtime` 1.90
 ### [Sub-agents](https://docs.copilotkit.ai/vue/claude-sdk-python/multi-agent/subagents)
 **#1** Missing implementation details: the page gives no Vue frontend code for the sub-agents flow, so a Vue reader cannot build the page's UI without guesswork (team QA doc: ❌).
 
+### [State Rendering](https://docs.copilotkit.ai/vue/claude-sdk-python/generative-ui/state-rendering)
+**#2 Agent state never reaches the progress panel.**
+- **Result:** CI probe failed 2/2 and the recording failed (2026-12-07; ANTHROPIC key with credit); previously ✅ (new break, confirmed by two probe runs).
+
+### [HITL Overview](https://docs.copilotkit.ai/vue/claude-sdk-python/human-in-the-loop)
+**#3 The time picker never appears (waited 240s), so the HITL flow can't be completed.**
+- **Result:** CI probe failed 2/2 and the recording failed (2026-12-07; ANTHROPIC key with credit); previously ✅ (new break, confirmed by two probe runs).
+
 ## Minor notes
 
 - [Shared State](https://docs.copilotkit.ai/vue/claude-sdk-python/shared-state): the notes tool the page uses is missing and never defined.
