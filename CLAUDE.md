@@ -22,6 +22,7 @@ Every clip is watched by a person before it is uploaded. Never review, score or 
   - **5200**: frontend (Vite; source: 5273, via VITE_PORT / --port); proxies /api and /harness to 8580, /agent to 8581
   - **8580**: Copilot Runtime (frontend/server.ts; source: 8300, via PORT): /api/copilotkit and the per-page runtimes
   - **8581**: Claude Agent SDK (Python) agent server (backend/src/agent_server.py; source: 8100, via AGENT_PORT / AGENT_URL), one ClaudeAgentAdapter per agent id
+  - **8582**: Components and surfaces: the doc's own server.ts (frontend/genui-components/server.ts; doc: 8200), BuiltInAgent + TanStack AI
 - Keys: `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `CPK_INTELLIGENCE_API_KEY`. Names in `.env.example`; values in gitignored env files locally and GitHub secrets in CI. Never print or commit them.
 - Three processes: Python agent server (uv), standalone Node Copilot Runtime (frontend/server.ts) and Vite; the Vue app reaches the runtime through its dev proxy.
 - The Claude agents run on the doc's Claude model (ANTHROPIC_MODEL, default claude-sonnet-4-6); the model-router page's OpenAI agents use gpt-6-luna.
