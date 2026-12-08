@@ -63,8 +63,20 @@ const description = computed(
             <p class="text-xs italic text-slate-400">Ask the chat for recommendations for this product.</p>
           </GenerativeUISurface>
         </section>
+        <section class="mt-6 rounded-xl border border-slate-200 p-4 dark:border-slate-800" data-testid="notes-section">
+          <h3 class="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Notes (target <code>sidebar-notes</code>, autoScroll off)</h3>
+          <!-- "Scroll to the surface" (Vue tab), verbatim -->
+          <GenerativeUISurface id="sidebar-notes" :auto-scroll="false" />
+        </section>
       </main>
       <CopilotSidebar agent-id="gen-ui-components-surfaces" :default-open="true" />
     </CopilotKitProvider>
   </DemoFrame>
 </template>
+
+<style>
+/* "Scroll to the surface": the page's CSS for a sticky header, verbatim. */
+[data-generative-ui-surface] {
+  scroll-margin-top: 6rem;
+}
+</style>

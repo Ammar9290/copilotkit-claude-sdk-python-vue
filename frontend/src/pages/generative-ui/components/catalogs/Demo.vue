@@ -13,13 +13,9 @@ import DemoFrame from "@/components/DemoFrame.vue";
 import { INSPECTOR_ENABLED } from "@/lib/runtime";
 import { shopUI } from "../_shared/shop-ui";
 
-// The page's call. In @copilotkit/vue 1.87.0 the catalog returned by the Vue
-// `createGenerativeUI` does not typecheck against `exportA2UICatalog`'s
-// parameter (TS2345: "GenerativeUI<GenerativeUIResultDefinitions<...>> is not
-// assignable to GenerativeUI<GenerativeUIDefinitions, GenerativeUIAnyComponent>").
-// The argument is widened with `as never` so the shared typecheck passes; the
-// runtime call is the page's, unchanged.
-const catalog = JSON.stringify(exportA2UICatalog(shopUI as never, { title: "Acme shop" }), null, 2);
+// The page's call, verbatim. vue-tsc rejects it (TS2345: the Vue `createGenerativeUI` result is
+// not assignable to `exportA2UICatalog`'s parameter); build-only, Vite dev runs it (FINDINGS.md).
+const catalog = JSON.stringify(exportA2UICatalog(shopUI, { title: "Acme shop" }), null, 2);
 </script>
 
 <template>

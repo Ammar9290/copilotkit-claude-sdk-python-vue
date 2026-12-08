@@ -63,7 +63,8 @@ export const declarativeComponents: RouteMeta[] = [
   {
     path: "/generative-ui/components/surfaces",
     title: "Surfaces",
-    docPath: "generative-ui/components/surfaces",
+    // CHANGED: 2026-12-08, owner's request: the page is in the React sidebar now and carries a Vue tab.
+    docPath: "https://docs.copilotkit.ai/claude-sdk-python/generative-ui/components/surfaces",
     summary:
       "A shop home page with a page target, `<GenerativeUISurface id=\"featured\">` (description, `components` limit, and the existing row as the default-slot fallback). It also has a per-item `recommendations-<id>` target and the provider's `errorBoundary` with the page's `RetryFallback`. The chat in the sidebar changes the page.",
     status: "working",
@@ -110,12 +111,13 @@ export const declarativeComponents: RouteMeta[] = [
   {
     path: "/generative-ui/components/catalogs",
     title: "Catalogs",
-    docPath: "generative-ui/components/catalogs",
+    // CHANGED: 2026-12-08, owner's request: the page is in the React sidebar now and carries a Vue tab.
+    docPath: "https://docs.copilotkit.ai/claude-sdk-python/generative-ui/components/catalogs",
     summary:
       "The page's `acme/shop@1` catalog: `createGenerativeUI` with ProductGrid (a `children` slot) and ProductCard as Vue SFCs, given to the provider. The JSON from `exportA2UICatalog(shopUI, { title: \"Acme shop\" })` is shown next to the chat.",
     status: "working",
     statusNote:
-      "Verified live: the agent calls get_products, then renders our own Vue ProductGrid with ProductCards in the chat. The exported catalog renders beside it. The page's `exportA2UICatalog(shopUI, …)` call does not typecheck in @copilotkit/vue 1.87.0 (TS2345); it is widened with `as never`.",
+      "Verified live: the agent calls get_products, then renders our own Vue ProductGrid with ProductCards in the chat. The exported catalog renders beside it. The page's `exportA2UICatalog(shopUI, …)` call does not typecheck (TS2345, build-only).",
     hasDemo: true,
     agentId: "gen-ui-components-catalogs",
     runtimePath: "/api/copilotkit",
@@ -137,7 +139,7 @@ export const declarativeComponents: RouteMeta[] = [
         title: "Type error in the page's exportA2UICatalog call",
         tone: "warn",
         html:
-          "<code>exportA2UICatalog(shopUI, { title: \"Acme shop\" })</code>, as the Vue tab writes it, fails vue-tsc: <code>TS2345: Argument of type 'GenerativeUI&lt;GenerativeUIResultDefinitions&lt;…&gt;&gt;' is not assignable to parameter of type 'GenerativeUI&lt;GenerativeUIDefinitions, GenerativeUIAnyComponent&gt;'</code>. The argument is cast with <code>as never</code> only so the shared typecheck passes. At runtime the call works and returns the catalog JSON.",
+          "<code>exportA2UICatalog(shopUI, { title: \"Acme shop\" })</code>, as the Vue tab writes it, fails vue-tsc: <code>TS2345: Argument of type 'GenerativeUI&lt;GenerativeUIResultDefinitions&lt;…&gt;&gt;' is not assignable to parameter of type 'GenerativeUI&lt;GenerativeUIDefinitions, GenerativeUIAnyComponent&gt;'</code>. Kept verbatim (build-only: Vite dev does not typecheck); at runtime the call works and returns the catalog JSON.",
       },
       RENDER_UI_HALT_NOTE,
     ],
@@ -145,7 +147,8 @@ export const declarativeComponents: RouteMeta[] = [
   {
     path: "/generative-ui/components/standard-catalog",
     title: "Standard Catalog",
-    docPath: "generative-ui/components/standard-catalog",
+    // CHANGED: 2026-12-08, owner's request: the page is in the React sidebar now and carries a Vue tab.
+    docPath: "https://docs.copilotkit.ai/claude-sdk-python/generative-ui/components/standard-catalog",
     summary:
       "One `appUI` that combines two of the page's samples. It drops components with `extends: [standardUI.omit([\"Map\", \"Video\", \"HtmlView\"])]` and swaps the standard Card for the page's `MyCard.vue` (`child` + `children` named slots) with `overrides: { Card: { component: MyCard } }`.",
     status: "working",
@@ -176,7 +179,8 @@ export const declarativeComponents: RouteMeta[] = [
   {
     path: "/generative-ui/components/state-and-actions",
     title: "State and actions",
-    docPath: "generative-ui/components/state-and-actions",
+    // CHANGED: 2026-12-08, owner's request: the page is in the React sidebar now and carries a Vue tab.
+    docPath: "https://docs.copilotkit.ai/claude-sdk-python/generative-ui/components/state-and-actions",
     summary:
       "The page's `acme/shop@1` with `state: { cart }` and a `bind.inCart` selector (`useGenerativeUIState`). It also has an `addToCart` function behind `events.onAddToCart` (`useGenerativeUIFunction`), a `CheckoutForm` with `writable: [\"email\"]` (`defineModel`), and an event with no matching function (`onChoose`) that sends a click to the agent.",
     status: "partial",
@@ -226,7 +230,8 @@ export const declarativeComponents: RouteMeta[] = [
   {
     path: "/generative-ui/components/theming",
     title: "Theming",
-    docPath: "generative-ui/components/theming",
+    // CHANGED: 2026-12-08, owner's request: the page is in the React sidebar now and carries a Vue tab.
+    docPath: "https://docs.copilotkit.ai/claude-sdk-python/generative-ui/components/theming",
     summary:
       "The Vue tab's `theme` (`--a2ui-color-accent`, `--a2ui-font-family`, `--a2ui-radius-md`) plus \"Colors for each mode\" (`dark: { … }`). The theme lives in a `ref` so the accent buttons restyle live surfaces, and the page's index.html dark-mode script runs for the demo's lifetime.",
     status: "working",
@@ -254,7 +259,8 @@ export const declarativeComponents: RouteMeta[] = [
   {
     path: "/generative-ui/components/transports",
     title: "Transports",
-    docPath: "generative-ui/components/transports",
+    // CHANGED: 2026-12-08, owner's request: the page is in the React sidebar now and carries a Vue tab.
+    docPath: "https://docs.copilotkit.ai/claude-sdk-python/generative-ui/components/transports",
     summary:
       "The page's three Vue provider samples behind a switch: tool transport (default), `transport: 'markdown'`, and `agentIds: ['shop']` (\"Only some agents\"). They run against their own runtime endpoint built as the page's `new CopilotRuntime({ agents, generativeUI: true })`.",
     status: "working",
@@ -288,7 +294,8 @@ export const declarativeComponents: RouteMeta[] = [
   {
     path: "/generative-ui/components/markdown-mode",
     title: "Markdown Mode",
-    docPath: "generative-ui/components/markdown-mode",
+    // CHANGED: 2026-12-08, owner's request: the page is in the React sidebar now and carries a Vue tab.
+    docPath: "https://docs.copilotkit.ai/claude-sdk-python/generative-ui/components/markdown-mode",
     summary:
       "`transport: 'markdown'`: the agent writes the UI in ```a2ui fences in its reply. Two modes: \"Turn it on\" (the provider sends the schema and guide as context), and \"Build your own prompt\" (`sendContext: false`, with the backend reading `forwardedProps.copilotkit.ui` using the page's Python lines).",
     status: "working",
@@ -315,11 +322,12 @@ export const declarativeComponents: RouteMeta[] = [
   {
     path: "/generative-ui/components/from-a2ui",
     title: "Adopt from A2UI",
-    docPath: "generative-ui/components/from-a2ui",
+    // CHANGED: 2026-12-08, owner's request: the page is in the React sidebar now and carries a Vue tab.
+    docPath: "https://docs.copilotkit.ai/claude-sdk-python/generative-ui/components/from-a2ui",
     summary:
       "The page's Vue \"After\": `:generativeUI=\"{ ui: appUI }\"` with the converted `acme/flights@1` catalog (`extends: [standardUI]`, Airport with plain `z.string()` props, Arrow). Nothing A2UI-specific is set on the runtime.",
-    status: "working",
-    statusNote: "Verified live: the agent renders two Airport components and an Arrow from the converted catalog.",
+    status: "broken",
+    statusNote: "The page's Vue \"After\" catalog uses Airport, Arrow and z, never imported or defined: the demo fails with ReferenceError: Airport is not defined (FINDINGS.md #5). app-ui.ts (z imported, harness Airport.vue/Arrow.vue) is evidence only.",
     hasDemo: true,
     agentId: "gen-ui-components-from-a2ui",
     runtimePath: "/api/copilotkit",
@@ -330,6 +338,7 @@ export const declarativeComponents: RouteMeta[] = [
     },
     sources: P(
       "/generative-ui/components/from-a2ui",
+      "frontend/src/pages/generative-ui/components/from-a2ui/app-ui.after.ts",
       "frontend/src/pages/generative-ui/components/from-a2ui/app-ui.ts",
       "frontend/src/pages/generative-ui/components/from-a2ui/Airport.vue",
       "frontend/src/pages/generative-ui/components/from-a2ui/Arrow.vue",

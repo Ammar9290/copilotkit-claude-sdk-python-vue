@@ -22,10 +22,18 @@ Stack: `@copilotkit/vue` 1.91.0 (declared ^1.91.0) · `@copilotkit/runtime` 1.91
 - **Doc:** Step 2 `server.ts` (BuiltInAgent `type: "tanstack"`, `factory: ({ input, abortController }) => chat({ adapter: openaiText("gpt-6-luna"), messages, systemPrompts, tools, abortController })`), Step 3 `<CopilotKitProvider runtime-url="http://localhost:8200/api/copilotkit" :generativeUI="{ ui: standardUI }">` + `<CopilotChat />`, prompt "Compare the Starter, Team, and Enterprise plans in a table".
 - **Result:** the runtime logs `Agent execution failed: Error: chat() needs a threadId. Pass a non-empty string, for example the id of the conversation.` (`@tanstack/ai` 1.11.0) on every run; the chat shows no reply and no table (probe 2/2, 2026-12-08). Once, the unhandled error also took the `server.ts` process down (`node:events` "Unhandled 'error' event").
 
+### [Adopt from A2UI](https://docs.copilotkit.ai/claude-sdk-python/generative-ui/components/from-a2ui) (React sidebar page, Vue tab)
+**#5 The Vue "After" catalog cannot load: `z`, `Airport` and `Arrow` are never imported or defined on the page.**
+- **Doc:** Vue tab, "Convert a custom catalog", After: `import { createGenerativeUI, standardUI } from "@copilotkit/vue/v2/generative-ui"; export const appUI = createGenerativeUI({ id: "acme/flights@1", extends: [standardUI], components: { Airport: { component: Airport, ..., props: z.object({ code: z.string(), city: z.string() }) }, Arrow: { component: Arrow, ... } } });` (the Vue tab also says `@copilotkit/vue` has no custom v0.9 catalog, so there are no renderers to carry over).
+- **Error:** the demo fails to load: `ReferenceError: Airport is not defined` (app-ui.after.ts:9). Local probe 2/2 fail, 2026-12-08.
+- **Confirmed by harness:** with `z` imported and harness-written `Airport.vue` / `Arrow.vue` (`from-a2ui/app-ui.ts`, not mounted) the catalog loads.
+
 ## Minor notes
 
 - [Shared State](https://docs.copilotkit.ai/vue/claude-sdk-python/shared-state): the notes tool the page uses is missing and never defined.
 - [Agent Read-Only Context](https://docs.copilotkit.ai/vue/claude-sdk-python/shared-state/agent-readonly): a small code snippet is missing on the page.
+- [Surfaces](https://docs.copilotkit.ai/claude-sdk-python/generative-ui/components/surfaces) (Vue tab): `FeaturedProducts.vue` imports `type { Product } from "../product"` and `ProductRow from "./ProductRow.vue"`, neither shown on the page; the catalog's "copy every value from a product of a tool result" names no tool (harness `get_products`).
+- [Theming](https://docs.copilotkit.ai/claude-sdk-python/generative-ui/components/theming) (Vue tab): the theme applies on every run, but in 4 of 7 probes the Accept/Decline Buttons the agent wrote showed "Part of this UI couldn't be shown" (model-written props, the runtime reported no rejected operation); the Card and its text always render themed.
 
 ## Doc drift 2026-12-02
 
@@ -35,4 +43,4 @@ Stack: `@copilotkit/vue` 1.91.0 (declared ^1.91.0) · `@copilotkit/runtime` 1.91
 
 ## Build-only
 
-None (`vue-tsc --noEmit` and `vite build` pass).
+- [Catalogs](https://docs.copilotkit.ai/claude-sdk-python/generative-ui/components/catalogs) (React sidebar page, Vue tab): `exportA2UICatalog(shopUI, { title: "Acme shop" })` fails `vue-tsc` with TS2345 (the Vue `createGenerativeUI` result is not assignable to `GenerativeUI<GenerativeUIDefinitions, GenerativeUIAnyComponent>`); Vite dev runs it.

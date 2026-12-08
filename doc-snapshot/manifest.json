@@ -345,6 +345,62 @@
       "title": "Components and surfaces",
       "sha256": "d5cb1b25c2308034",
       "bytes": 33798
+    },
+    {
+      "file": "pages/claude-sdk-python__generative-ui__components__surfaces.md",
+      "url": "https://docs.copilotkit.ai/claude-sdk-python/generative-ui/components/surfaces",
+      "title": "Surfaces",
+      "sha256": "3490dcf271673bb9",
+      "bytes": 21460
+    },
+    {
+      "file": "pages/claude-sdk-python__generative-ui__components__catalogs.md",
+      "url": "https://docs.copilotkit.ai/claude-sdk-python/generative-ui/components/catalogs",
+      "title": "Catalogs",
+      "sha256": "ebe02552fbe8686e",
+      "bytes": 26279
+    },
+    {
+      "file": "pages/claude-sdk-python__generative-ui__components__standard-catalog.md",
+      "url": "https://docs.copilotkit.ai/claude-sdk-python/generative-ui/components/standard-catalog",
+      "title": "Standard catalog",
+      "sha256": "42f0569f778fec58",
+      "bytes": 16577
+    },
+    {
+      "file": "pages/claude-sdk-python__generative-ui__components__state-and-actions.md",
+      "url": "https://docs.copilotkit.ai/claude-sdk-python/generative-ui/components/state-and-actions",
+      "title": "State and actions",
+      "sha256": "7a7838d6b6cdd2e2",
+      "bytes": 22631
+    },
+    {
+      "file": "pages/claude-sdk-python__generative-ui__components__theming.md",
+      "url": "https://docs.copilotkit.ai/claude-sdk-python/generative-ui/components/theming",
+      "title": "Theming",
+      "sha256": "bf806cd75bfb3055",
+      "bytes": 6896
+    },
+    {
+      "file": "pages/claude-sdk-python__generative-ui__components__transports.md",
+      "url": "https://docs.copilotkit.ai/claude-sdk-python/generative-ui/components/transports",
+      "title": "Transports",
+      "sha256": "31ce49997f524817",
+      "bytes": 5372
+    },
+    {
+      "file": "pages/claude-sdk-python__generative-ui__components__markdown-mode.md",
+      "url": "https://docs.copilotkit.ai/claude-sdk-python/generative-ui/components/markdown-mode",
+      "title": "Markdown mode",
+      "sha256": "6400563d52469c97",
+      "bytes": 8901
+    },
+    {
+      "file": "pages/claude-sdk-python__generative-ui__components__from-a2ui.md",
+      "url": "https://docs.copilotkit.ai/claude-sdk-python/generative-ui/components/from-a2ui",
+      "title": "Adopt from A2UI",
+      "sha256": "6a79877d94234b2f",
+      "bytes": 16723
     }
   ],
   "returned404": [

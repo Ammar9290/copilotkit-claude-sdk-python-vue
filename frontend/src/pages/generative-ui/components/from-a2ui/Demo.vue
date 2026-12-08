@@ -7,7 +7,7 @@
 import { CopilotChat, CopilotKitProvider } from "@copilotkit/vue/v2";
 import DemoFrame from "@/components/DemoFrame.vue";
 import { INSPECTOR_ENABLED } from "@/lib/runtime";
-import { appUI } from "./app-ui";
+import { appUI } from "./app-ui.after"; // the page's catalog as printed (FINDINGS.md)
 </script>
 
 <template>

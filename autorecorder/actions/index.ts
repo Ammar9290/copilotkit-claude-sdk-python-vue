@@ -39,6 +39,17 @@ export const ACTION_MAP: Record<string, PageActionHandler> = {
   'human-in-the-loop-headless': A.runHeadlessInterruptAction,
   'multi-agent-subagents': A.runSubagentsAction,
 
+  // Components and surfaces sub-pages (React-sidebar pages, Vue tab; added 2026-12-08). A turn can
+  // end with a surface and no prose, so each waits for its surface rather than for reply text.
+  'generative-ui-components-surfaces': A.runSurfacesAction,
+  'generative-ui-components-catalogs': A.runCatalogsAction,
+  'generative-ui-components-standard-catalog': A.runStandardCatalogAction,
+  'generative-ui-components-state-and-actions': A.runStateAndActionsAction,
+  'generative-ui-components-theming': A.runThemingAction,
+  'generative-ui-components-transports': A.runTransportsAction,
+  'generative-ui-components-markdown-mode': A.runMarkdownModeAction,
+  'generative-ui-components-from-a2ui': A.runFromA2uiAction,
+
 };
 
 /**
