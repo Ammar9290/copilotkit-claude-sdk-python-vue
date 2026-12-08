@@ -486,9 +486,9 @@ export const PAGES = definePages([
     "videoName": "ComponentsFromA2UI",
     "docPath": "https://docs.copilotkit.ai/claude-sdk-python/generative-ui/components/from-a2ui",
     "route": "generative-ui/components/from-a2ui",
-    "ideFile": "frontend/src/pages/generative-ui/components/from-a2ui/app-ui.after.ts",
+    "ideFile": "frontend/src/pages/generative-ui/components/from-a2ui/app-ui.ts",
     "startLine": 1,
-    "endLine": 20,
+    "endLine": 23,
     "extraTabs": [
       {"filePath": "frontend/src/pages/generative-ui/components/from-a2ui/Demo.vue", "startLine": 1, "endLine": 22}
     ],

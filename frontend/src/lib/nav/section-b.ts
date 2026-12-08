@@ -326,8 +326,8 @@ export const declarativeComponents: RouteMeta[] = [
     docPath: "https://docs.copilotkit.ai/claude-sdk-python/generative-ui/components/from-a2ui",
     summary:
       "The page's Vue \"After\": `:generativeUI=\"{ ui: appUI }\"` with the converted `acme/flights@1` catalog (`extends: [standardUI]`, Airport with plain `z.string()` props, Arrow). Nothing A2UI-specific is set on the runtime.",
-    status: "broken",
-    statusNote: "The page's Vue \"After\" catalog uses Airport, Arrow and z, never imported or defined: the demo fails with ReferenceError: Airport is not defined (FINDINGS.md #5). app-ui.ts (z imported, harness Airport.vue/Arrow.vue) is evidence only.",
+    status: "working",
+    statusNote: "Owner decision 2026-12-08: a migration page, so Airport and Arrow are the reader's existing renderers; `z` and the two stand-ins are ADDED (minor note in FINDINGS.md).",
     hasDemo: true,
     agentId: "gen-ui-components-from-a2ui",
     runtimePath: "/api/copilotkit",
@@ -338,7 +338,6 @@ export const declarativeComponents: RouteMeta[] = [
     },
     sources: P(
       "/generative-ui/components/from-a2ui",
-      "frontend/src/pages/generative-ui/components/from-a2ui/app-ui.after.ts",
       "frontend/src/pages/generative-ui/components/from-a2ui/app-ui.ts",
       "frontend/src/pages/generative-ui/components/from-a2ui/Airport.vue",
       "frontend/src/pages/generative-ui/components/from-a2ui/Arrow.vue",

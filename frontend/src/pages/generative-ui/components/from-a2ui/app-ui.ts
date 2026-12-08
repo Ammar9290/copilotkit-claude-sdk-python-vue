@@ -1,9 +1,13 @@
-/** ADDED (evidence, not mounted): the "After" catalog with `z` imported and harness-written
- * Airport.vue / Arrow.vue, which the page never shows. The demo mounts the verbatim app-ui.after.ts. */
-import { z } from "zod";
-import { createGenerativeUI, standardUI } from "@copilotkit/vue/v2/generative-ui";
-import Airport from "./Airport.vue";
-import Arrow from "./Arrow.vue";
+// "Convert a custom catalog" (Vue tab), "After", verbatim apart from the ADDED imports. The page uses
+// `z`, `Airport` and `Arrow` without importing or defining them: Airport and Arrow are the reader's
+// existing renderers ("Your renderers stay as they are"), so they are harness stand-ins here.
+import { z } from "zod"; // ADDED: not imported on the page
+import Airport from "./Airport.vue"; // ADDED: stand-in for the reader's existing renderer
+import Arrow from "./Arrow.vue"; // ADDED: stand-in for the reader's existing renderer
+import {
+  createGenerativeUI,
+  standardUI,
+} from "@copilotkit/vue/v2/generative-ui";
 
 export const appUI = createGenerativeUI({
   id: "acme/flights@1",

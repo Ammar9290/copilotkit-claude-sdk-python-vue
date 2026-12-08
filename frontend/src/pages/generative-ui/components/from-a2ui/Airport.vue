@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** The "Airport" component the Adopt from A2UI page converts. NOT DOC CODE (markup): the page does not publish it. */
+/** ADDED: stand-in for the reader's existing "Airport" renderer (the page never shows it). */
 defineProps<{ code: string; city: string }>();
 </script>
 
