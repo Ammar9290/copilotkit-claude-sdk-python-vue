@@ -121,7 +121,7 @@ export const PAGES = definePages([
     "route": "prebuilt-components/copilot-threads-drawer",
     "ideFile": "frontend/src/pages/prebuilt-components/copilot-threads-drawer/Demo.vue",
     "startLine": 39,
-    "endLine": 42,
+    "endLine": 40,
     "extraTabs": [
       {
         "filePath": "frontend/src/pages/prebuilt-components/copilot-threads-drawer/Demo.vue",
@@ -325,6 +325,26 @@ export const PAGES = definePages([
     "endLine": 23,
     "extraTabs": [],
     "prompt": "Write a short paragraph about why the Wright brothers' first flight mattered.",
+    "waitAfterPromptMs": 4000
+  },
+  // ADDED 2026-12-08 (owner's request): React-sidebar page whose Vue tab is built here. Last, so the
+  // clip numbers of the pages above stay. The doc opens on the Vue tab (docs site's persisted tab).
+  {
+    "id": "generative-ui-components",
+    "name": "Components and surfaces",
+    "videoName": "ComponentsAndSurfaces",
+    "docPath": "https://docs.copilotkit.ai/claude-sdk-python/generative-ui/components",
+    "route": "generative-ui/components",
+    "ideFile": "frontend/genui-components/server.ts",
+    "startLine": 3,
+    "endLine": 40,
+    "extraTabs": [
+      {"filePath": "frontend/src/main.ts", "startLine": 1, "endLine": 12},
+      {"filePath": "frontend/src/pages/generative-ui/components/Demo.vue", "startLine": 1, "endLine": 21}
+    ],
+    "docStorage": {"frontend_framework": "vue"},
+    "expectUi": [{"name": "table", "selector": "table"}],
+    "prompt": "Compare the Starter, Team, and Enterprise plans in a table",
     "waitAfterPromptMs": 4000
   }
 ]);

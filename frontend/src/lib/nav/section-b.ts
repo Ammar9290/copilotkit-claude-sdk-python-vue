@@ -18,15 +18,6 @@ const RENDER_UI_HALT_NOTE = {
     "Whatever rendered before the error stays on screen. The duplicate-ID warning <code>CopilotChatMessageView: Deduplicated 1 message(s) with duplicate IDs.</code> also shows on follow-up turns. Left as is (no workaround).",
 };
 
-const PROMPT_NOTE = {
-  title: "Doc's TanStack BuiltInAgent replaced with the Claude Agent SDK (Python)",
-  tone: "info" as const,
-  html:
-    "Step 2 of the page builds a <code>BuiltInAgent</code> (TanStack AI + OpenAI) and says any agent works as long as it passes the run's <code>tools</code> and context to its model. " +
-    "<code>ClaudeAgentAdapter</code> does both: run tools become its in-process <code>ag_ui</code> MCP server, and context entries are appended to the system prompt (long prompts go to the CLI as a file, see <code>FilePromptAdapter</code>). " +
-    "So the agents here are plain adapters with the page's system prompt, verbatim: <em>\"You are a helpful assistant. When a visual answer helps, render it with generative UI.\"</em> The runtime is the shared <code>/api/copilotkit</code> with no <code>generativeUI</code> option, which is the page's \"Left out\" case.",
-};
-
 const PRODUCTS_NOTE = {
   title: "NOT DOC CODE: the get_products backend tool",
   tone: "info" as const,
@@ -36,39 +27,37 @@ const PRODUCTS_NOTE = {
 
 export const declarativeComponents: RouteMeta[] = [
   {
+    // CHANGED: 2026-12-08, owner's request. The page is in the React sidebar
+    // (https://docs.copilotkit.ai/claude-sdk-python/generative-ui/components) and carries a Vue tab;
+    // rebuilt from that tab with the page's own runtime (genui-components/server.ts, 8582).
     path: "/generative-ui/components",
     title: "Components and surfaces",
-    docPath: "generative-ui/components",
+    docPath: "https://docs.copilotkit.ai/claude-sdk-python/generative-ui/components",
     summary:
-      "The Vue tab of \"Try it\": `:generativeUI=\"{ ui: standardUI }\"` on `CopilotKitProvider`, the chart and map plugins in `main.ts`, and a plain `CopilotChat`. The runtime adds a `render_ui` tool and a guide to any run that carries a catalog, and the agent draws standard-catalog components in the chat.",
-    status: "partial",
+      "The Vue tab of \"Try it\", verbatim: the page's own `server.ts` (BuiltInAgent in factory mode, TanStack AI, `openaiText(\"gpt-6-luna\")`), `:generativeUI=\"{ ui: standardUI }\"` on `CopilotKitProvider`, the stylesheet and the chart and map plugins in `main.ts`, and a plain `CopilotChat`. The runtime adds a `render_ui` tool and a guide to any run that carries a catalog.",
+    status: "broken",
     statusNote:
-      "The page's prompt renders a real standard-catalog Table in the chat. The follow-up that should change it in place is unreliable: the next turn starts with the replayed render_ui result, and two render_ui calls in one turn end in RUN_ERROR \"Claude SDK cannot resume multiple pending tool calls\".",
+      "Every run of the page's server.ts agent fails with \"chat() needs a threadId\" (@tanstack/ai 1.11.0): no reply, no table (FINDINGS.md #4).",
     hasDemo: true,
-    agentId: "gen-ui-components",
-    runtimePath: "/api/copilotkit",
+    runtimePath: "http://localhost:8582/api/copilotkit",
     tryIt: {
-      prompts: ["Compare the Starter, Team, and Enterprise plans in a table", "add a column for support"],
+      prompts: ["Compare the Starter, Team, and Enterprise plans in a table"],
       expect:
-        "A real table (not markdown) streams into the chat, built from standard Table / TableRow / TableCell components. The follow-up updates that same surface.",
+        "A real table (not markdown) streams into the chat, built from standard-catalog components.",
       fail:
-        "A markdown table means `render_ui` was never offered (check the `:generativeUI` binding is camelCase). On the follow-up, see the adapter note below.",
+        "A markdown table means `render_ui` was never offered (check the `:generativeUI` binding is camelCase).",
     },
     sources: P(
       "/generative-ui/components",
+      "frontend/genui-components/server.ts",
       "frontend/src/main.ts",
-      "frontend/runtime/endpoints/default.ts",
-      BACKEND,
-      "backend/src/agents/common.py",
     ),
     notes: [
-      PROMPT_NOTE,
       {
         title: "Charts and maps",
         tone: "info",
         html: "The page's second <code>main.ts</code> registers <code>GenerativeUIChart</code> and <code>GenerativeUIMap</code> app-wide. This harness's <code>src/main.ts</code> already does that, so the demo needs nothing more.",
       },
-      RENDER_UI_HALT_NOTE,
     ],
   },
   {

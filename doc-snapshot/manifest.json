@@ -338,6 +338,13 @@
       "title": "Thread & History Lifecycle",
       "sha256": "7c69cd4fd84e0dca",
       "bytes": 10686
+    },
+    {
+      "file": "pages/claude-sdk-python__generative-ui__components.md",
+      "url": "https://docs.copilotkit.ai/claude-sdk-python/generative-ui/components",
+      "title": "Components and surfaces",
+      "sha256": "d5cb1b25c2308034",
+      "bytes": 33798
     }
   ],
   "returned404": [

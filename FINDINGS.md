@@ -2,7 +2,7 @@
 
 Scope: in-scope pages of the Vue docs for the Claude Agent SDK (Python) integration (Intelligence, Backend and Deploy sections excluded, QA-RULES §9). Statuses come from the team QA doc.
 
-Stack: `@copilotkit/vue` 1.90.2 (declared ^1.90.2) · `@copilotkit/runtime` 1.90.2 · `@ag-ui/client` 1.0.5 · `vue` 3.5.46 · `vite` 8.3.8 · `ag-ui-claude-sdk` 0.2.4 · `claude-agent-sdk` 0.2.170 · Node 24.19.0 · Python 3.13.15 (uv) · Windows 11 Pro · docs https://docs.copilotkit.ai/vue/claude-sdk-python (snapshot 2026-11-12/13, `doc-snapshot/`).
+Stack: `@copilotkit/vue` 1.91.0 (declared ^1.91.0) · `@copilotkit/runtime` 1.91.0 · `@ag-ui/client` 1.0.5 · `vue` 3.5.47 · `vite` 8.4.1 · `ag-ui-claude-sdk` 0.2.4 · `claude-agent-sdk` 0.2.170 · Node 24.19.0 · Python 3.13.15 (uv) · Windows 11 Pro · docs https://docs.copilotkit.ai/vue/claude-sdk-python (snapshot 2026-11-12/13, `doc-snapshot/`).
 
 ## Dev blockers
 
@@ -16,6 +16,11 @@ Stack: `@copilotkit/vue` 1.90.2 (declared ^1.90.2) · `@copilotkit/runtime` 1.90
 ### [HITL Overview](https://docs.copilotkit.ai/vue/claude-sdk-python/human-in-the-loop)
 **#3 The time picker never appears (waited 240s), so the HITL flow can't be completed.**
 - **Result:** CI probe failed 2/2 and the recording failed (2026-12-07; ANTHROPIC key with credit); previously ✅ (new break, confirmed by two probe runs).
+
+### [Components and surfaces](https://docs.copilotkit.ai/claude-sdk-python/generative-ui/components) (React sidebar page, Vue tab)
+**#4 Every run of the page's agent fails: `chat() needs a threadId`, so no table renders.**
+- **Doc:** Step 2 `server.ts` (BuiltInAgent `type: "tanstack"`, `factory: ({ input, abortController }) => chat({ adapter: openaiText("gpt-6-luna"), messages, systemPrompts, tools, abortController })`), Step 3 `<CopilotKitProvider runtime-url="http://localhost:8200/api/copilotkit" :generativeUI="{ ui: standardUI }">` + `<CopilotChat />`, prompt "Compare the Starter, Team, and Enterprise plans in a table".
+- **Result:** the runtime logs `Agent execution failed: Error: chat() needs a threadId. Pass a non-empty string, for example the id of the conversation.` (`@tanstack/ai` 1.11.0) on every run; the chat shows no reply and no table (probe 2/2, 2026-12-08). Once, the unhandled error also took the `server.ts` process down (`node:events` "Unhandled 'error' event").
 
 ## Minor notes
 

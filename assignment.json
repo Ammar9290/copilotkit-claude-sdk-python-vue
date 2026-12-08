@@ -4,12 +4,12 @@
   "repo": "copilotkit-claude-sdk-python-vue",
   "docBase": "https://docs.copilotkit.ai/vue/claude-sdk-python/",
   "versions": {
-    "@copilotkit/vue": "1.90.2",
-    "@copilotkit/runtime": "1.90.2",
+    "@copilotkit/vue": "1.91.0",
+    "@copilotkit/runtime": "1.91.0",
     "@ag-ui/client": "1.0.5",
     "ag-ui-claude-sdk": "0.2.4",
     "claude-agent-sdk": "0.2.170",
-    "vue": "3.5.46"
+    "vue": "3.5.47"
   },
   "testedContext": {
     "os": "Microsoft Windows 11 Pro",
@@ -268,6 +268,26 @@
           "loom": null
         }
       ]
+    },
+    {
+      "id": "generative-ui-components",
+      "label": "Components and surfaces",
+      "kind": "guide",
+      "group": "Generative UI",
+      "child": true,
+      "docPath": "https://docs.copilotkit.ai/claude-sdk-python/generative-ui/components",
+      "reachable": "sidebar",
+      "status": "❌",
+      "findings": [
+        4
+      ],
+      "notes": [
+        "2026-12-08: owner's request: the React docs page https://docs.copilotkit.ai/claude-sdk-python/generative-ui/components (React sidebar) carries Vue tab code; built from that tab.",
+        "Issue: every run of the page's server.ts agent fails with \"chat() needs a threadId\" (@tanstack/ai 1.11.0), so no reply and no table. Probe 2/2 failed. FINDINGS.md #4."
+      ],
+      "probed": true,
+      "links": [],
+      "clip": null
     },
     {
       "id": "shared-state",
