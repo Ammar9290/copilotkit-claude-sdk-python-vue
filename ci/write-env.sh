@@ -17,3 +17,10 @@ add backend/.env ANTHROPIC_API_KEY "the servers start, but every Claude agent ca
 add frontend/.env ANTHROPIC_API_KEY "the runtime's Anthropic-model pages fail"
 add frontend/.env OPENAI_API_KEY "the model-router page's OpenAI agents fail"
 add frontend/.env CPK_INTELLIGENCE_API_KEY "the Threads pages' Intelligence endpoint answers 503"
+
+# HARNESS (owner decision 2026-12-09): run every Claude agent on Sonnet 5.5 to cut API cost.
+# Set through the docs' own model variables (CLAUDE_MODEL / ANTHROPIC_MODEL and the subagent ones);
+# no doc code is changed. Unset these lines to go back to each page's default model.
+for f in backend/.env frontend/.env; do
+  printf 'CLAUDE_MODEL=claude-sonnet-5-5\nCLAUDE_SUBAGENT_MODEL=claude-sonnet-5-5\nANTHROPIC_MODEL=claude-sonnet-5-5\nANTHROPIC_SUBAGENT_MODEL=claude-sonnet-5-5\nSUBAGENTS_MODEL=claude-sonnet-5-5\n' >> "$f"
+done
