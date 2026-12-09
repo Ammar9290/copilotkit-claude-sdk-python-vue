@@ -1,6 +1,6 @@
 {
  "root": "vue/claude-sdk-python",
- "savedAt": "2026-12-07",
+ "savedAt": "2026-12-09",
  "pages": {
   "/vue/claude-sdk-python/webmcp": [
    "/vue/claude-sdk-python/frontend-tools"
@@ -61,6 +61,7 @@
    "/vue/claude-sdk-python/backend/runtime-endpoints",
    "/vue/claude-sdk-python/frontend-tools",
    "/vue/claude-sdk-python/headless-threads",
+   "/vue/claude-sdk-python/intelligence/learned-skills",
    "/vue/claude-sdk-python/intelligence/overview",
    "/vue/claude-sdk-python/intelligence/quickstart",
    "/vue/claude-sdk-python/learning",

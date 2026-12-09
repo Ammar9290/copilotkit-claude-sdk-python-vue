@@ -2,7 +2,7 @@
 
 Scope: in-scope pages of the Vue docs for the Claude Agent SDK (Python) integration (Intelligence, Backend and Deploy sections excluded, QA-RULES §9). Statuses come from the team QA doc.
 
-Stack: `@copilotkit/vue` 1.91.0 (declared ^1.91.0) · `@copilotkit/runtime` 1.91.0 · `@ag-ui/client` 1.0.5 · `vue` 3.5.47 · `vite` 8.4.1 · `ag-ui-claude-sdk` 0.2.4 · `claude-agent-sdk` 0.2.170 · Node 24.19.0 · Python 3.13.15 (uv) · Windows 11 Pro · docs https://docs.copilotkit.ai/vue/claude-sdk-python (snapshot 2026-11-12/13, `doc-snapshot/`).
+Stack: `@copilotkit/vue` 1.92.0 (declared ^1.92.0) · `@copilotkit/runtime` 1.92.0 · `@ag-ui/client` 1.0.5 · `vue` 3.5.47 · `vite` 8.4.1 · `ag-ui-claude-sdk` 0.2.4 · `claude-agent-sdk` 0.2.170 · Node 24.19.0 · Python 3.13.15 (uv) · Windows 11 Pro · docs https://docs.copilotkit.ai/vue/claude-sdk-python (snapshot 2026-11-12/13, `doc-snapshot/`).
 
 ## Dev blockers
 

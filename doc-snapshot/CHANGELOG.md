@@ -2,6 +2,11 @@
 
 What each `drift.mjs --sync` took into the snapshot (newest first).
 
+## 2026-12-09 (webmcp, inspector)
+
+- inspector: LOW prose (+11 / -6)
+- webmcp: HIGH code, structure (+113 / -127)
+
 ## 2026-12-07
 
 - quickstart: LOW prose (+1 / -1)
