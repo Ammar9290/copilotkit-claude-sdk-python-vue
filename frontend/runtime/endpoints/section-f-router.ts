@@ -3,15 +3,16 @@
  *
  * Every factory below is the page's code, one agent per tab/example, each
  * registered under its own key (the page registers each as `default`, one at a
- * time). The models are the page's: `openai("gpt-6-luna")`,
- * `openaiText("gpt-6-luna")`, `anthropic("claude-sonnet-4-6")`, and the
- * Custom tab's placeholder `https://your-llm-api.com/chat`.
+ * time; CHANGED: one runtime holds them all). The models are the page's:
+ * `openai("gpt-6-luna")`, `openaiText("gpt-6-luna")`, `anthropic("claude-sonnet-4-6")`,
+ * and the Custom tab's placeholder `https://your-llm-api.com/chat`.
  *
- * No OPENAI_API_KEY / ANTHROPIC_API_KEY is available to this Node process, so
- * the AI SDK and TanStack agents are expected to fail at the model call, and
- * the Custom tab's fetch goes to a placeholder host. Only `custom-tools` (the
- * "With Tools › Custom" example, which yields fixed AG-UI events and calls no
- * model) can run to completion. None of that is papered over.
+ * The page mounts each with `createCopilotRuntimeHandler`; here frontend/server.ts
+ * mounts the runtime with `createCopilotNodeListener` (the Vue Quickstart's adapter).
+ * The AI SDK and TanStack factories read OPENAI_API_KEY / ANTHROPIC_API_KEY from
+ * frontend/.env (server.ts loads it with dotenv). Re-checked against the live page
+ * 2026-12-24: Quick Start › AI SDK is its own agent again (`aisdk`, no tools), and
+ * "With Tools › AI SDK" is `aisdk-tools`.
  */
 import {
   BuiltInAgent,
@@ -28,8 +29,19 @@ import { chat } from "@tanstack/ai";
 import { openaiText } from "@tanstack/ai-openai";
 import { streamText } from "ai";
 
-// Quick Start › AI SDK (+ "With Tools › AI SDK": frontend tools converted).
+// Quick Start › AI SDK.
 const aisdk = new BuiltInAgent({
+  type: "aisdk",
+  factory: ({ input, abortSignal }) =>
+    streamText({
+      model: openai("gpt-6-luna"),
+      messages: convertMessagesToVercelAISDKMessages(input.messages),
+      abortSignal,
+    }),
+});
+
+// Examples › With Tools › AI SDK: frontend tools converted.
+const aisdkTools = new BuiltInAgent({
   type: "aisdk",
   factory: ({ input, abortSignal }) => {
     const tools = convertToolsToVercelAITools(input.tools);
@@ -156,6 +168,7 @@ export default {
   runtime: new CopilotRuntime({
     agents: {
       aisdk,
+      "aisdk-tools": aisdkTools,
       tanstack,
       custom,
       "custom-tools": customTools,

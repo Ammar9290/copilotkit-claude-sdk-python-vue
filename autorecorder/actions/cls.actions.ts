@@ -141,7 +141,6 @@ export const runHashbrownAction = specAsText('"ui"');
 
 // ── Generative UI · Open-ended and tools ────────────────────────────────────
 
-export const runMcpAppsAction = surface(`${ASSISTANT} iframe, [data-testid="copilot-tool-render"] iframe, iframe`, 'MCP App iframe never mounted');
 export const runOpenGenUiAction = surface('iframe.websandbox__frame', 'No sandboxed generated-UI iframe');
 export const runToolBasedAction = surface('[data-testid="weather-card"]', 'useComponent WeatherCard never rendered');
 
@@ -217,27 +216,140 @@ export const runBuiltInAgentAction: PageActionHandler = async (page, config) => 
   await softVisible(page, `${ASSISTANT}`, 'No reply — known: BuiltInAgent needs ANTHROPIC_API_KEY in the runtime env', 20000);
 };
 
-export const runRuntimeEndpointsAction: PageActionHandler = async (page) => {
-  await clickOn(page, page.locator('[data-testid="run-run"]'), '"run"');
-  await expectVisible(page, '[data-testid="probe-run"] [data-event-type="RUN_FINISHED"]', 'POST …/run never finished', 240000);
-  for (const id of ['run-connect', 'run-messages', 'run-threads', 'run-single-info']) {
-    await clickOn(page, page.locator(`[data-testid="${id}"]`), id);
-    await sleep(1200);
+// CHANGED 2026-12-24 (owner's decision: the five Backend pages are out of the QA-RULES §9 exclusion).
+// Each check proves the page's own claim, not just that some reply arrived.
+
+/** Text a failed run still prints into the chat (runtime / agent error wording). */
+const RUN_ERROR_TEXT = /needs a threadId|Agent execution failed|fetch failed|RUN_ERROR|API key is missing|Error:/i;
+
+async function lastAssistantText(page: Page): Promise<string> {
+  const msgs = page.locator(ASSISTANT);
+  const n = await msgs.count();
+  return n ? ((await msgs.nth(n - 1).innerText().catch(() => '')) || '').trim() : '';
+}
+
+/** Send a prompt, require a non-error assistant reply, rest on it. */
+async function promptForReply(page: Page, prompt: string, waitMs: number, what: string): Promise<string> {
+  const base = await sendPrompt(page, prompt);
+  try {
+    await awaitReply(page, waitMs, base);
+  } catch (e) {
+    const raw = await page.locator('[data-testid="raw-events"], [data-event-type="RUN_ERROR"]').allInnerTexts().catch(() => []);
+    const err = raw.join(' ').match(/RUN_ERROR[^\n]{0,200}/)?.[0];
+    throw new Error(`${what}: no assistant reply to "${prompt}"${err ? ` (${err})` : ''}: ${e instanceof Error ? e.message : String(e)}`);
   }
+  const reply = await lastAssistantText(page);
+  if (!reply) throw new Error(`${what}: no assistant reply to "${prompt}"`);
+  if (RUN_ERROR_TEXT.test(reply)) throw new Error(`${what}: the reply is a run error: "${reply.slice(0, 160)}"`);
+  await restOn(page, page.locator(ASSISTANT).last(), 2000);
+  return reply;
+}
+
+/**
+ * Copilot Runtime: "Setting up the runtime" + "The default agent" (`<CopilotChat />` with no
+ * agent-id answers through the runtime's `default` key), then "Connecting to an AG-UI agent
+ * directly" (`agents__unsafe_dev_only`): the reply must come from /agent/... with no /api request.
+ */
+export const runCopilotRuntimeAction: PageActionHandler = async (page, config) => {
+  const prompts = config.prompts?.length ? config.prompts : [config.prompt, config.prompt];
+  await promptForReply(page, prompts[0], waitOf(config), 'Runtime default agent');
+  await clickOn(page, page.locator('[data-testid="mode-direct"]'), '"Direct AG-UI connection"');
+  await sleep(1500);
+  const direct: string[] = [];
+  const viaRuntime: string[] = [];
+  const onRequest = (req: { url(): string }) => {
+    const path = new URL(req.url()).pathname;
+    if (path.startsWith('/agent/section-f-copilot-runtime')) direct.push(path);
+    else if (path.startsWith('/api/copilotkit')) viaRuntime.push(path);
+  };
+  page.on('request', onRequest);
+  try {
+    await promptForReply(page, prompts[1] ?? prompts[0], waitOf(config), 'Direct AG-UI connection');
+  } finally {
+    page.off('request', onRequest);
+  }
+  if (!direct.length) throw new Error('The direct reply did not come through the HttpAgent in agents__unsafe_dev_only (no /agent/section-f-copilot-runtime request)');
+  if (viaRuntime.length) throw new Error(`The direct connection still called the runtime: ${viaRuntime[0]}`);
 };
 
-export const runCustomAgentAction = surface(`${ASSISTANT}:has-text("72")`, 'Custom factory weather tool never answered');
+/**
+ * Runtime HTTP endpoints: a real run over SSE, then the routes the page documents, each with the
+ * status the page gives for this setup (in-memory runner, no identifyUser).
+ */
+const ENDPOINT_EXPECT: [string, string][] = [
+  ['connect', '200'],
+  ['connect-unknown', '404'],
+  ['stop-bad', '400'],
+  ['threads', '403'],
+  ['messages', '200'],
+  ['events', '200'],
+  ['state', '200'],
+  ['inspector', '204'],
+  ['single-info', '200'],
+];
+export const runRuntimeEndpointsAction: PageActionHandler = async (page) => {
+  await clickOn(page, page.locator('[data-testid="run-info"]'), '"info"');
+  await expectVisible(page, '[data-testid="probe-info"] [data-testid="probe-status"]:text-is("200")', 'GET /info did not answer 200', 30000);
+  await clickOn(page, page.locator('[data-testid="run-run"]'), '"run"');
+  await expectVisible(page, '[data-testid="probe-run"] [data-event-type="RUN_FINISHED"]', 'POST …/agent/:agentId/run never streamed RUN_FINISHED', 240000);
+  if (await page.locator('[data-testid="probe-run"] [data-event-type="RUN_ERROR"]').count()) throw new Error('POST …/run streamed a RUN_ERROR');
+  const bad: string[] = [];
+  for (const [id, want] of ENDPOINT_EXPECT) {
+    await clickOn(page, page.locator(`[data-testid="run-${id}"]`), id);
+    const status = page.locator(`[data-testid="probe-${id}"] [data-testid="probe-status"]`);
+    await status.waitFor({ state: 'visible', timeout: 30000 }).catch(() => {});
+    const got = ((await status.textContent().catch(() => '')) ?? '').trim();
+    if (got !== want) bad.push(`${id} -> ${got || 'no answer'} (doc: ${want})`);
+    await restOn(page, page.locator(`[data-testid="probe-${id}"]`), 800);
+  }
+  if (bad.length) throw new Error(`Routes answered differently from the page: ${bad.join('; ')}`);
+};
 
+/**
+ * Use any model router (factory mode): the AI SDK and TanStack AI Quick Starts must each stream a
+ * reply from their BuiltInAgent factory ("Open the chat and send a message. The reply streams in").
+ */
+export const runCustomAgentAction: PageActionHandler = async (page, config) => {
+  const prompts = config.prompts?.length ? config.prompts : [config.prompt, config.prompt];
+  await promptForReply(page, prompts[0], waitOf(config), 'AI SDK Quick Start');
+  await clickOn(page, page.locator('[data-testid="agent-tanstack"]'), '"TanStack AI"');
+  await sleep(2500);
+  await promptForReply(page, prompts[1] ?? prompts[0], waitOf(config), 'TanStack AI Quick Start');
+};
+
+/**
+ * AgentRunner and persistence: the provider is destroyed and recreated with the same threadId, so
+ * the conversation can only come back through the runner's `connect` replay; the runner's store
+ * then serves GET /threads/:id/messages.
+ */
 export const runAgentRunnerAction: PageActionHandler = async (page, config) => {
-  const base = await sendPrompt(page, config.prompt);
-  await awaitReply(page, waitOf(config), base);
+  await promptForReply(page, config.prompt, waitOf(config), 'MyRunner (InMemoryAgentRunner) run');
+  const mountBefore = (await page.locator('[data-testid="mount-count"]').innerText()).trim();
   await clickOn(page, page.locator('[data-testid="remount"]'), '"Remount"');
-  await expectVisible(page, 'text=PELICAN-42', 'Runner did not replay the thread after remount', 30000);
+  await page.waitForFunction(
+    (before) => (document.querySelector('[data-testid="mount-count"]')?.textContent ?? '').trim() !== before,
+    mountBefore,
+    { timeout: 10000 },
+  );
+  await expectVisible(page, '[data-testid="copilot-user-message"]:has-text("PELICAN-42")', 'connect() replayed no history after the remount', 30000);
+  await expectVisible(page, ASSISTANT, 'connect() replayed the user message but no assistant reply', 15000);
   await clickOn(page, page.locator('[data-testid="read-store"]'), '"Read store"');
-  await expectVisible(page, '[data-testid="store-status"]:has-text("200")', 'Thread store read failed', 15000);
+  await expectVisible(page, '[data-testid="store-status"]:has-text("200")', 'GET /threads/:id/messages did not answer 200', 15000);
+  await expectVisible(page, '[data-testid="store-body"]:has-text("PELICAN-42")', 'The runner store does not hold the thread', 5000);
+  await restOn(page, page.locator('[data-testid="store-body"]'), 2000);
 };
 
-export const runAgUiAction = surface('[data-callback="onToolCallResultEvent"]', 'agent.subscribe never saw a tool result');
+/**
+ * Connect AG-UI agents: the subscriber attached to the resolved AbstractAgent must log the run's
+ * lifecycle, its streamed text and the tool call, not just let the chat answer.
+ */
+export const runAgUiAction: PageActionHandler = async (page, config) => {
+  await promptForReply(page, config.prompt, waitOf(config), 'Connect AG-UI agents');
+  for (const ev of ['onRunStartedEvent', 'onTextMessageContentEvent', 'onToolCallEndEvent', 'onToolCallResultEvent', 'onRunFinishedEvent']) {
+    await expectVisible(page, `[data-testid="agui-events"] li[data-callback="${ev}"]`, `agent.subscribe logged no ${ev}`, 15000);
+  }
+  await restOn(page, page.locator('[data-testid="agui-events"]'), 2500);
+};
 
 export const runAuthAction: PageActionHandler = async (page, config) => {
   const base = await sendPrompt(page, config.prompt);

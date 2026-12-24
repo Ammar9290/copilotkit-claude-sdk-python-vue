@@ -5,8 +5,8 @@
  * (frontend/runtime/endpoints/section-f-router.ts): one `BuiltInAgent`
  * factory per tab/example, each under its own key, picked here by agent-id.
  *
- * The raw AG-UI events panel shows what each factory actually streamed — for
- * the model-backed ones, the RUN_ERROR naming the missing API key.
+ * The raw AG-UI events panel shows what each factory actually streamed,
+ * including any RUN_ERROR.
  */
 import { ref } from "vue";
 import { CopilotChat, CopilotKitProvider } from "@copilotkit/vue/v2";
@@ -15,13 +15,14 @@ import { INSPECTOR_ENABLED } from "@/lib/runtime";
 import RawEvents from "../RawEvents.vue";
 
 const AGENTS = [
-  { id: "custom-tools", label: "Custom · With Tools (no model)" },
-  { id: "aisdk", label: "AI SDK · openai(gpt-6-luna)" },
-  { id: "tanstack", label: "TanStack AI · openaiText(gpt-6-luna)" },
-  { id: "custom", label: "Custom · fetch your-llm-api.com" },
-  { id: "aisdk-reasoning", label: "AI SDK · anthropic thinking" },
+  { id: "aisdk", label: "Quick Start · AI SDK · openai(gpt-6-luna)" },
+  { id: "tanstack", label: "Quick Start · TanStack AI · openaiText(gpt-6-luna)" },
+  { id: "custom", label: "Quick Start · Custom · fetch your-llm-api.com" },
+  { id: "aisdk-tools", label: "With Tools · AI SDK" },
+  { id: "custom-tools", label: "With Tools · Custom (no model)" },
+  { id: "aisdk-reasoning", label: "With Reasoning · AI SDK · anthropic thinking" },
 ] as const;
-const agentId = ref<(typeof AGENTS)[number]["id"]>("custom-tools");
+const agentId = ref<(typeof AGENTS)[number]["id"]>("aisdk");
 </script>
 
 <template>

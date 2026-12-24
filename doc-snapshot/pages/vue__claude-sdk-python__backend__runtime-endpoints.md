@@ -2,20 +2,21 @@
 
 > The HTTP routes exposed by the CopilotKit runtime for self-hosting, proxying, and debugging.
 
-When you mount the CopilotKit runtime with `createCopilotExpressHandler`,
-`createCopilotHonoHandler`, `copilotRuntimeNextJSAppRouterEndpoint`, or any of the
-other framework adapters, it serves a small set of HTTP routes under the
-`basePath` you choose, such as `/api/copilotkit`. Most applications never call
-these routes directly. The frontend proxy (`ProxiedCopilotRuntimeAgent`) calls
-them for you. When you self-host behind a reverse proxy, lock down auth, or debug
+When you mount the [CopilotKit runtime](/vue/claude-sdk-python/backend/copilot-runtime) with
+`createCopilotRuntimeHandler`, `createCopilotExpressHandler`,
+`createCopilotHonoHandler`, or any of the other framework adapters, it serves a
+small set of HTTP routes under the `basePath` you choose, such as
+`/api/copilotkit`. Most applications never call these routes directly. The
+frontend proxy (`ProxiedCopilotRuntimeAgent`) calls them for you. See
+[Connect AG-UI agents](/vue/claude-sdk-python/backend/ag-ui) for how the proxy maps onto these routes. When you self-host behind a reverse proxy, lock down auth, or debug
 a connection failure with `curl`, use this page to confirm what the runtime
 exposes.
 
 <Callout type="info" title="Other runtime languages">
-Python, Go, Ruby, and C#/.NET runtimes require Intelligence and serve multi-route endpoints. Use `useSingleEndpoint={false}` with the React provider; do not send a single-route envelope to those servers. The JavaScript handler factories, legacy endpoints, and optional TypeScript features below are specific to the TypeScript runtime. See the [Intelligence quickstart](/vue/claude-sdk-python/intelligence/quickstart#connect-your-runtime) for native server setup.
+Python, Go, Ruby, and C#/.NET runtimes require Intelligence and serve multi-route endpoints. Use `useSingleEndpoint={false}` with the React provider; do not send a single-route envelope to those servers. The JavaScript handler factories, deprecated v1 endpoints, and optional TypeScript features below are specific to the TypeScript runtime. See the [Intelligence quickstart](/vue/claude-sdk-python/intelligence/quickstart#connect-your-runtime) for native server setup.
 </Callout>
 
-## Provider and handler pairs
+## Provider and handler pairs [#provider-and-handler-pairs]
 
 The browser provider and the Runtime handler have to agree on the **transport**.
 CopilotKit ships more than one name for each half, and they are not
@@ -23,25 +24,20 @@ interchangeable: each provider setting requires a matching handler mode.
 Different pages and older apps show different pairs, so this table is the
 mapping:
 
-
-
-
-
-
-
 Vue uses `CopilotKitProvider`. With `use-single-endpoint` omitted, it discovers
 the transport from `/info`; set it to `true` for a single-route handler or
 `false` for a multi-route handler.
 
-
-
-### Which handlers serve which mode
+### Which handlers serve which mode [#which-handlers-serve-which-mode]
 
 | Mode                         | Handlers                                                                                                                                                                                |
 | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Multi-route (default)        | `createCopilotRuntimeHandler`, `createCopilotHonoHandler`, `createCopilotExpressHandler`, `createCopilotNodeHandler`, `createCopilotNodeListener`                                       |
 | Single-route                 | Any of the above with `mode: "single-route"`                                                                                                                                            |
-| Single-route only, no option | `copilotRuntimeNextJSAppRouterEndpoint`, `copilotRuntimeNextJSPagesRouterEndpoint`, `copilotRuntimeNodeHttpEndpoint`, `copilotRuntimeNodeExpressEndpoint`, `copilotRuntimeNestEndpoint` |
+| Single-route only (deprecated v1) | `copilotRuntimeNextJSAppRouterEndpoint`, `copilotRuntimeNextJSPagesRouterEndpoint`, `copilotRuntimeNodeHttpEndpoint`, `copilotRuntimeNodeExpressEndpoint`, `copilotRuntimeNestEndpoint` |
+
+Replace the deprecated v1 wrappers with `createCopilotRuntimeHandler` from
+`@copilotkit/runtime/v2`.
 
 <Callout type="info" title="The framework wrappers support Intelligence resources">
   Every `copilotRuntime*Endpoint` wrapper builds its handler with
@@ -69,7 +65,7 @@ Older code may use these deprecated aliases:
   thread](#connect-route-404-on-a-fresh-thread).
 </Callout>
 
-## Multi-route mode (default)
+## Multi-route mode (default) [#multi-route-mode-default]
 
 By default the runtime runs in **multi-route** mode, exposing a separate route per
 operation. Given a `basePath` of `/api/copilotkit`, the routes are:
@@ -91,12 +87,16 @@ operation. Given a `basePath` of `/api/copilotkit`, the routes are:
   The `GET /info` route is the same endpoint the frontend uses for agent
   discovery. If it isn't reachable from the runtime, the frontend reports a
   `runtime_info_fetch_failed` error. See [Error
-  Debugging](/vue/claude-sdk-python/troubleshooting/error-debugging).
+  Debugging](/troubleshooting/error-debugging).
 </Callout>
 
-An Intelligence runtime also returns `runtimeEntitlements`. `ready` includes
-the normalized feature and limit values. `degraded`, `misconfigured`, and
-`unavailable` include a structured error with a code, message, and retry flag.
+An Intelligence runtime also returns `runtimeEntitlements`. Its `status` is one
+of these values:
+
+- `ready`: includes the normalized feature and limit values.
+- `degraded`, `misconfigured`, or `unavailable`: includes a structured error
+  with a code, message, and retry flag.
+
 The `/info` request still succeeds when entitlement lookup fails so core Runtime
 behavior can continue; features that need a proven entitlement stay off. If
 Intelligence rejects the project key with a `401`, the Runtime still returns
@@ -104,7 +104,7 @@ Intelligence rejects the project key with a `401`, the Runtime still returns
 `misconfigured` with the non-retryable `runtime_entitlements_misconfigured`
 error code.
 
-### Run and connect with Intelligence
+### Run and connect with Intelligence [#run-and-connect-with-intelligence]
 
 When the runtime has an `intelligence` client, the run and connect routes do
 not stream events. They return JSON that tells the client where to read the
@@ -125,15 +125,16 @@ events:
 The client opens a websocket to `realtime.clientUrl` and joins the
 `realtime.topic` channel with the `joinToken`. The AG-UI events of the run
 arrive on that channel. `CopilotKitProvider` does this for you when runtime
-info reports Intelligence. The connect route returns the same body without
-`runId`, or `204` with no body when the platform returns no connection.
+info reports Intelligence. The connect route returns the same body. `runId` is
+present only when the thread has an active run. The connect route returns `204`
+with no body when the platform returns no connection.
 
 A direct `POST` to the run route, for example from `curl` or a test script,
 gets this JSON body and no events. To read the events of a thread without a
 websocket client, call `GET {basePath}/threads/:threadId/events`. It returns
 `{ "events": [...] }`. See [Thread routes](#thread-routes).
 
-### Inspector metadata
+### Inspector metadata [#inspector-metadata]
 
 An Intelligence-backed runtime adds `inspectorMetadata: true` to its runtime-info
 response. After the main connection completes, `@copilotkit/core` uses that flag
@@ -177,37 +178,36 @@ path.
 }
 ```
 
-Every module is optional and independent. `usage.expiringSoonCount` is an
-additive V1 leaf for deadlines in the next 24 hours: `0` is a known count, while
-absence means no trusted expiry count is available. Shared removes a malformed
-expiry leaf without removing valid `used`, `limit`, or sibling modules. Older
-V1 producers may omit the leaf, and older consumers may ignore it without a
-synchronized deployment.
+Every module is optional and independent. `usage.expiringSoonCount` counts
+deadlines in the next 24 hours. `0` means none. When the field is absent,
+no trusted expiry count is available.
 
 ```bash
 curl -i http://localhost:4000/api/copilotkit/inspector-metadata
 ```
 
 <Callout type="info">
-  The runtime uses its server-side Intelligence API key for the upstream
-  request. It does not forward browser headers or cookies to Intelligence, and
+  For the Inspector metadata request, `@copilotkit/core` sends the same
+  headers and fetch credentials as your other runtime requests. The runtime
+  uses its server-side Intelligence API key for the upstream request. It does not forward browser headers or cookies to Intelligence, and
   it does not expose provider error bodies to the browser. Auth headers and
   cookies can still protect the browser-to-runtime request like any other
   runtime route.
 </Callout>
 
-### Thread routes
+### Thread routes [#thread-routes]
 
 The runtime also serves the conversation history behind the threads UI. These
-routes exist in multi-route mode whichever runner you use:
+routes exist in multi-route mode whichever
+[runner](/vue/claude-sdk-python/backend/agent-runner) you use:
 
 | Method & path | Purpose |
 |---|---|
-| `GET /api/copilotkit/threads` | List threads. With Intelligence, the `agentId` query parameter is required. Without Intelligence, it is optional and filters the list. |
-| `GET /api/copilotkit/threads/:threadId/messages` | That thread's full message history. |
+| `GET /api/copilotkit/threads` | List threads. With Intelligence, the `agentId` query parameter is required. Without Intelligence, it is optional and filters the list, and on a runner with local thread endpoints, such as `InMemoryAgentRunner`, the route answers `403` when no `identifyUser` is set and `threads.access` is not `"open"`. |
+| `GET /api/copilotkit/threads/:threadId/messages` | That thread's stored message history. See [Stored message history](/vue/claude-sdk-python/backend/agent-runner#stored-message-history). |
 | `GET /api/copilotkit/threads/:threadId/events` | That thread's compacted AG-UI event stream. |
 | `GET /api/copilotkit/threads/:threadId/state` | That thread's last state snapshot. |
-| `POST /api/copilotkit/threads/clear` | Wipe the in-memory thread history. Always answers `204`, and clears nothing on a runner that keeps no local store. |
+| `POST /api/copilotkit/threads/clear` | Clear the caller's in-memory threads. Returns `403` without `identifyUser` unless `threads: { access: "open" }` is set. Returns `204` and clears nothing on a runner that keeps no local store. |
 | `PATCH` or `DELETE /api/copilotkit/threads/:threadId` | Rename or delete a thread. Intelligence only. |
 | `POST /api/copilotkit/threads/:threadId/archive` | Archive a thread. Intelligence only. |
 | `POST /api/copilotkit/threads/subscribe` | Subscribe to thread changes. Intelligence only. |
@@ -226,25 +226,33 @@ pass `limit` and the `cursor` from the previous response. Add
 `includeArchived=true` to include archived threads. Those three parameters
 apply only with Intelligence.
 
-<Callout type="warn" title="Thread routes are not authorized for you">
-On the default `InMemoryAgentRunner` — and on anything extending it, such as
-`AgentCoreRunner` — these routes read the runner's local store and resolve no
-user at all: any caller that reaches the route reads the thread it names, `GET
-/threads` lists every thread in the process, and `POST /threads/clear` wipes
-them all. A runner that keeps no local store, such as `SqliteAgentRunner`,
-answers the four read routes with a `422` instead.
+<Callout type="warn" title="Thread routes are scoped to a user only with `identifyUser`">
+On the default `InMemoryAgentRunner`, and on anything extending it, such as
+`AgentCoreRunner`, these routes read the runner's local store. With
+`identifyUser` on a `CopilotRuntime` from `@copilotkit/runtime/v2`, every route
+reaches only the caller's own threads, and another user's thread reads like
+an unknown one. The compatibility runtime from `@copilotkit/runtime`
+forwards `identifyUser` only with Intelligence.
 
-An Intelligence runtime scopes **most** of them to the user your `identifyUser`
-returns, but not all: `threads/events`, `threads/state` and
-`POST /agent/:agentId/stop/:threadId` read the thread by id alone. Guard those
-three yourself even on the platform.
+Without `identifyUser`, a thread id works as a capability: any caller with an
+anonymous thread's id can read, reconnect to, continue, and stop it.
+`GET /threads` and `POST /threads/clear` return `403` unless you pass
+`threads: { access: "open" }` to `CopilotRuntime`. That option lets anonymous
+callers list and clear anonymous threads; it does not expose threads created
+by identified users. A runner that keeps no local store, such as
+`SqliteAgentRunner`, answers the four read routes with a `422` instead.
 
-`:threadId` is chosen by the client on the run, so it is not a secret. If more
-than one person uses your deployment, authorize these routes yourself — see
-[Thread authorization](/vue/claude-sdk-python/auth#thread-authorization).
+An Intelligence runtime scopes every thread route and the stop route to the
+user that `identifyUser` returns. For `threads/events`, `threads/state`, and
+`POST /agent/:agentId/stop/:threadId`, it fetches the thread as that user first.
+
+`:threadId` is chosen by the client on the run. Treat it as a public
+identifier, and authorize access explicitly. If more than one person uses
+your deployment, pass `identifyUser` to the `/v2` runtime, or authorize these
+routes yourself. See [Thread authorization](/auth#thread-authorization).
 </Callout>
 
-### Probing the runtime with curl
+### Probing the runtime with curl [#probing-the-runtime-with-curl]
 
 The fastest way to confirm a self-hosted runtime is wired up is to hit `/info`
 directly:
@@ -260,32 +268,27 @@ host/port.
 
 <span id="enable-rich-threads-routes" />
 
-## Enable AG-UI Streams routes
+## Enable AG-UI Streams routes [#enable-ag-ui-streams-routes]
 
-If the Inspector shows the Rich Threads setup view, the client did not find the
-features used to list and inspect saved Threads. This view is based on Runtime
-Threads capability, not license metadata. Complete these steps so Runtime info
-advertises those features and the Inspector can load saved history.
+This section is for Intelligence users whose Inspector shows the **Rich
+Threads** setup view instead of saved threads. That view means Runtime info
+does not advertise the routes that list and inspect saved threads. The view
+depends on the Runtime's thread routes, not on license metadata. Complete
+these steps so the Inspector can load saved threads. To connect Intelligence
+from the start, follow the
+[Intelligence quickstart](/vue/claude-sdk-python/intelligence/quickstart#connect-your-runtime).
 
-### Start with your coding agent
+### Start with your coding agent [#start-with-your-coding-agent]
 
-Use this prompt to configure Intelligence and verify that your Runtime exposes AG-UI Streams.
+Use this prompt to configure Intelligence and verify that your Runtime exposes Intelligence's AG-UI streams.
 
-### Copy this prompt into your coding agent
-
-```text
-Set up AG-UI streams, formerly known as Rich Threads, while keeping my framework threads and existing SDK APIs. Help me set this up in my CopilotKit app. Run this command and follow the instructions:
-
-npx --yes copilotkit@latest onboard start --intent add-rich-threads
-
-If it requires a CopilotKit CLI session check, you have permission to run it. Never reveal credentials.
-```
+<RichThreadsSetupPrompt />
 
 <Steps>
 <Step>
-### Choose a Runtime route mode
+### Choose a Runtime route mode [#choose-a-runtime-route-mode]
 
-Single-route and multi-route handlers both expose AG-UI Streams. Use single-route
+Single-route and multi-route handlers both expose Intelligence's AG-UI streams. Use single-route
 when your server should expose only one `POST` endpoint:
 
 ```ts
@@ -299,19 +302,13 @@ const handler = createCopilotRuntimeHandler({
 For multi-route, omit `mode`. Your server must mount the full Runtime subtree
 and allow `GET`, `POST`, `PATCH`, and `DELETE`.
 
-
-
-
-
-
 Keep `CopilotKitProvider` pointed at the Runtime base URL. It discovers the
 transport when `use-single-endpoint` is omitted; set
 `:use-single-endpoint="true"` only when you need to pin a single-route handler.
-
 </Step>
 
 <Step>
-### Construct the Intelligence client
+### Construct the Intelligence client [#construct-the-intelligence-client]
 
 `intelligence` is a `CopilotKitIntelligence` instance. Build it from your
 project's Intelligence API key:
@@ -330,13 +327,13 @@ consumes it.
 
 Keep the key server-side. It is a project API key, so it is a different
 credential from the browser-visible `NEXT_PUBLIC_COPILOTKIT_LICENSE_KEY` used by
-the [Inspector](/vue/claude-sdk-python/inspector) — do not substitute one for the other.
+the [Inspector](/vue/claude-sdk-python/inspector). Do not substitute one for the other.
 
 `apiUrl` and `wsUrl` default to the cloud-hosted platform. The API and
 realtime planes are deployed to **different hosts**, so one cannot be derived
 from the other by swapping the scheme. Override them only for a self-hosted or
-non-production deployment, and override **both together** — setting one alone
-points the two planes at different deployments, which logs a warning:
+non-production deployment. Override **both together**. If you set only one,
+the two planes point at different deployments and the client logs a warning:
 
 ```ts
 const intelligence = new CopilotKitIntelligence({
@@ -349,9 +346,9 @@ const intelligence = new CopilotKitIntelligence({
 </Step>
 
 <Step>
-### Identify the signed-in application user
+### Identify the signed-in application user [#identify-the-signed-in-application-user]
 
-An Intelligence-backed web Runtime exposes Threads only when it can scope them
+An Intelligence-backed web Runtime exposes threads only when it can scope them
 to an application user. Add `identifyUser` and resolve the user from a
 server-verified session or token:
 
@@ -373,7 +370,7 @@ for the full identity and authorization pattern.
 </Step>
 
 <Step>
-### Mount the Runtime handler
+### Mount the Runtime handler [#mount-the-runtime-handler]
 
 For single-route, mount one exact path and allow `POST`:
 
@@ -395,7 +392,7 @@ for complete adapter examples.
 </Step>
 
 <Step>
-### Verify the advertised capabilities
+### Verify the advertised capabilities [#verify-the-advertised-capabilities]
 
 Restart the Runtime. For multi-route, request its info endpoint:
 
@@ -403,7 +400,7 @@ Restart the Runtime. For multi-route, request its info endpoint:
 curl -s http://localhost:4000/api/copilotkit/info
 ```
 
-An Intelligence-backed web Runtime that is ready for AG-UI Streams includes:
+An Intelligence-backed web Runtime that is ready for Intelligence's AG-UI streams includes:
 
 ```json
 {
@@ -440,21 +437,22 @@ The response advertises the resource bridge and its thread features:
 }
 ```
 
-Reload your app after this response is available. The Inspector will replace
-the setup state with the saved Threads list. Cloud-hosted and self-hosted
+Reload your app after this response is available. The Inspector replaces
+the setup state with the saved threads list. Cloud-hosted and self-hosted
 Intelligence use the same Runtime route setup.
 
 </Step>
 </Steps>
 
-## Single-route mode
+## Single-route mode [#single-route-mode]
 
 If you prefer to expose a single `POST` endpoint, for example to simplify a
 reverse-proxy rule or an API gateway, pass `mode: "single-route"`. In that mode
 the runtime exposes one `POST {basePath}` endpoint that accepts a JSON envelope
 `{ method, params, body }` and dispatches internally to the same handlers:
 
-```ts title="app/api/copilotkit/route.ts (Express)"
+```ts title="server.ts (Express)"
+import express from "express";
 import { CopilotRuntime, BuiltInAgent } from "@copilotkit/runtime/v2";
 import { createCopilotExpressHandler } from "@copilotkit/runtime/v2/express";
 
@@ -462,6 +460,7 @@ const runtime = new CopilotRuntime({
   agents: { default: new BuiltInAgent({ model: "openai/gpt-6-luna" }) },
 });
 
+const app = express();
 app.use(
   createCopilotExpressHandler({
     runtime,
@@ -479,11 +478,10 @@ app.use(
   and Next.js apps install nothing.
 </Callout>
 
-<Callout type="warn" title="`basePath` is required, in both modes">
-  The Express and single-route handlers each throw at mount time when `basePath`
-  is missing — `basePath must be provided for Express endpoint` and `... for
-  single-route endpoint` respectively — so the server fails to start rather than
-  serving on the wrong paths. Give it the same path the route is mounted at.
+<Callout type="warn" title="`createCopilotExpressHandler` requires `basePath`">
+  `createCopilotExpressHandler` throws `basePath must be provided for Express
+  endpoint` at mount time when `basePath` is missing, so the server fails to
+  start. Give it the same path the route is mounted at.
 </Callout>
 
 <Callout type="warn" title="Keep every runtime import on `/v2`">
@@ -507,11 +505,6 @@ The client sends thread, memory, and annotation operations through the same
 endpoint with a `resource/request` envelope. The Runtime accepts only known
 resource paths and routes them through the same handlers as multi-route mode.
 
-
-
-
-
-
 The Vue SDK also discovers the transport from Runtime info. Point
 `CopilotKitProvider` at the base endpoint; no second route configuration is
 needed:
@@ -527,13 +520,13 @@ Runtime info must remain reachable so the Vue client can discover the transport
 and registered agents.
 </Callout>
 
-
-## CORS
+## CORS [#cors]
 
 The Express and Hono adapters apply permissive CORS by default
 (`origin: "*"`, all standard methods, all headers) so local development works out
-of the box. Pass `cors: false` to disable the built-in middleware and handle CORS
-yourself, or pass a configuration object to scope it for production:
+of the box. With Express, pass `cors: false` to disable the built-in middleware
+and handle CORS yourself, or pass a `cors` options object to scope it for
+production. With Hono, pass `cors: { origin, credentials }` to scope it:
 
 ```ts
 createCopilotExpressHandler({
@@ -546,7 +539,7 @@ createCopilotExpressHandler({
 });
 ```
 
-## Authenticating requests
+## Authenticating requests [#authenticating-requests]
 
 Because these routes run on your server, they're the right place to enforce
 auth. The adapters accept lifecycle `hooks`. An `onRequest` hook runs before
@@ -565,6 +558,11 @@ createCopilotExpressHandler({
   },
 });
 ```
+
+An auth hook only decides whether a request may proceed. It does not tell the
+runtime who the caller is, so without `identifyUser` every authenticated user
+still shares the anonymous thread space, where a thread id is enough to reach a
+thread. For per-user separation, also pass `identifyUser` to `CopilotRuntime`.
 
 `onRequest` runs before routing, so it knows the path but not the route. For
 per-thread decisions use `onBeforeHandler`, which runs after routing and
@@ -604,15 +602,11 @@ createCopilotExpressHandler({
 `threads/list`, `threads/clear` and `threads/subscribe` carry no thread at all,
 so the only decision available for those three is whether to allow them.
 
-See [Auth](/vue/claude-sdk-python/auth) for the full authentication guide and
-[Thread authorization](/vue/claude-sdk-python/auth#thread-authorization) for the ownership map this
+See [Auth](/auth) for the full authentication guide and
+[Thread authorization](/auth#thread-authorization) for the ownership map this
 example assumes.
 
-For Inspector metadata, Core sends these current browser-to-runtime headers and
-fetch credentials on the optional request. The Runtime then starts a separate
-server-to-Intelligence request with only its configured Intelligence API key.
-
-## Connect route 404 on a fresh thread
+## Connect route 404 on a fresh thread [#connect-route-404-on-a-fresh-thread]
 
 A frequent self-hosting symptom is a `404` from the
 `POST /agent/:agentId/connect` route right after the page loads, before the user
@@ -624,13 +618,7 @@ has sent a single message. This usually means one of two things:
    `"default"`, so register one under that key (or pass an explicit `agentId`).
 2. **`connect()` is called before any `run()` for an auto-minted thread.** Some
    persistence backends only know about a thread once a run has produced events.
-   See the [AgentRunner](/vue/claude-sdk-python/backend/agent-runner) guide and the
+   In a custom runner, make `connect()` return an empty stream for a thread it
+   has never seen, as `InMemoryAgentRunner` does. See the
+   [AgentRunner](/vue/claude-sdk-python/backend/agent-runner) guide and the
    [`/connect` 404 troubleshooting entry](/vue/claude-sdk-python/troubleshooting/common-issues#connect-route-returns-404-on-a-fresh-thread).
-
-## Related
-
-- [Copilot Runtime](/vue/claude-sdk-python/backend/copilot-runtime): setting up the runtime and adapters.
-- [AgentRunner](/vue/claude-sdk-python/backend/agent-runner): the persistence abstraction behind `run`/`connect`/`stop`.
-- [Connect AG-UI agents](/vue/claude-sdk-python/backend/ag-ui): how the frontend proxy maps onto these routes.
-- [Error Debugging](/vue/claude-sdk-python/troubleshooting/error-debugging): the `onError` codes that map to these routes.
-- [Inspector](/vue/claude-sdk-python/inspector): how trusted project context and license-aware actions appear in the Inspector.

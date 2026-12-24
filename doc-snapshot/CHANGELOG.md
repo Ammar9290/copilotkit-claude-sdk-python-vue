@@ -2,6 +2,15 @@
 
 What each `drift.mjs --sync` took into the snapshot (newest first).
 
+## 2026-12-24 (owner's page list; Backend pages by hand: drift.mjs skips backend/*)
+
+- generative-ui/mcp-apps, webmcp: removed from the harness (owner's decision); snapshot pages deleted.
+- backend/copilot-runtime: prose, Steps layout, Learning section moved out; code unchanged.
+- backend/runtime-endpoints: prose; single-route Express sample now imports express and creates `app`.
+- backend/custom-agent: Quick Starts call `createCopilotRuntimeHandler` (was `createCopilotEndpoint`); TanStack With Tools passes `tools`.
+- backend/agent-runner: SqliteAgentRunner install step added (`npm install @copilotkit/sqlite-runner better-sqlite3`).
+- backend/ag-ui: now shows the HttpAgent registration sample; still no Vue subscription code.
+
 ## 2026-12-09 (webmcp, inspector)
 
 - inspector: LOW prose (+11 / -6)

@@ -1,12 +1,14 @@
-# Use any model router
+# Use your own LLM backend (factory mode)
 
 > Use BuiltInAgent's factory mode to bring your own AI SDK, TanStack AI, or custom LLM backend.
 
-`BuiltInAgent`'s factory mode gives you full control over the LLM call. You provide
-a factory function that talks to any backend, and CopilotKit handles converting
-the stream to AG-UI events, managing lifecycle, and wiring it into the runtime.
+You have an LLM backend (AI SDK, TanStack AI, or your own HTTP API) and want a
+CopilotKit chat on top of it. Factory mode runs your backend inside
+`BuiltInAgent`. You provide a factory function that calls your backend.
+CopilotKit turns the stream into AG-UI events, manages the run lifecycle, and
+wires the agent into the runtime.
 
-## When to use Simple Mode vs Factory Mode
+## When to use Simple Mode vs Factory Mode [#when-to-use-simple-mode-vs-factory-mode]
 
 | | Simple Mode | Factory Mode |
 |---|---|---|
@@ -17,16 +19,16 @@ the stream to AG-UI events, managing lifecycle, and wiring it into the runtime.
 | **Best for** | Quick setup, standard use cases | Full control, non-standard backends |
 
 <Callout type="info">
-If simple mode covers your needs, stick with it. Use factory mode when you need
+If simple mode does what you need, use simple mode. Use factory mode when you need
 control that simple mode doesn't offer.
 </Callout>
 
 To write the whole agent yourself instead of a factory, extend AG-UI's
 `AbstractAgent`. See [Write your own AG-UI agent](/vue/claude-sdk-python/backend/custom-ag-ui-agent).
 
-## Quick Start
+## Quick Start [#quick-start]
 
-You have an existing LLM backend and you want a CopilotKit copilot using it. Pick your backend:
+Pick your backend:
 
 <Tabs items={["AI SDK", "TanStack AI", "Custom"]}>
 <Tab value="AI SDK">
@@ -56,11 +58,11 @@ const runtime = new CopilotRuntime({
   runner: new InMemoryAgentRunner(),
 });
 
-const copilotEndpoint = createCopilotEndpoint({
+const handler = createCopilotRuntimeHandler({
   runtime,
   basePath: "/api/copilotkit",
 });
-export default copilotEndpoint;
+export default handler;
 ```
 </Tab>
 <Tab value="TanStack AI">
@@ -93,11 +95,11 @@ const runtime = new CopilotRuntime({
   runner: new InMemoryAgentRunner(),
 });
 
-const copilotEndpoint = createCopilotEndpoint({
+const handler = createCopilotRuntimeHandler({
   runtime,
   basePath: "/api/copilotkit",
 });
-export default copilotEndpoint;
+export default handler;
 ```
 </Tab>
 <Tab value="Custom">
@@ -142,11 +144,11 @@ const runtime = new CopilotRuntime({
   runner: new InMemoryAgentRunner(),
 });
 
-const copilotEndpoint = createCopilotEndpoint({
+const handler = createCopilotRuntimeHandler({
   runtime,
   basePath: "/api/copilotkit",
 });
-export default copilotEndpoint;
+export default handler;
 ```
 </Tab>
 </Tabs>
@@ -154,7 +156,9 @@ export default copilotEndpoint;
 The frontend setup is the same as [BuiltInAgent](/vue/claude-sdk-python/quickstart): configure the
 CopilotKit provider and add a chat component.
 
-## How It Works
+Open the chat and send a message. The reply streams in from your backend.
+
+## How It Works [#how-it-works]
 
 Factory mode accepts a config with two fields:
 
@@ -176,10 +180,10 @@ CopilotKit handles everything else: `RUN_STARTED` and `RUN_FINISHED` lifecycle e
 
 <Callout type="warn" title="Don't call `.abort()` on the controller you were handed">
 `abortController` is passed in for backends like TanStack AI that require a full
-`AbortController` — hand it to them and let them own it. Aborting it yourself from inside the
-factory cancels the stream underneath CopilotKit rather than through it, so the run's own
-teardown does not happen. To cancel a run, call `abortRun()` on the agent. For anything that
-accepts a signal — the AI SDK, `fetch`, a custom backend — pass `abortSignal` instead.
+`AbortController`. Hand it to them and let them own it. If you abort it inside the
+factory, the stream stops, but CopilotKit does not run the teardown for the run.
+To cancel a run, call `abortRun()` on the agent. For anything that accepts a
+signal (the AI SDK, `fetch`, a custom backend), pass `abortSignal` instead.
 </Callout>
 
 The `runner: new InMemoryAgentRunner()` in the examples above is the persistence
@@ -203,9 +207,9 @@ factory: async ({ input, abortSignal }) => {
 }
 ```
 
-## Examples
+## Examples [#examples]
 
-### With Tools
+### With Tools [#with-tools]
 
 <Tabs items={["AI SDK", "TanStack AI", "Custom"]}>
 <Tab value="AI SDK">
@@ -251,17 +255,20 @@ const getWeather = toolDefinition({
 const agent = new BuiltInAgent({
   type: "tanstack",
   factory: ({ input, abortController }) => {
-    const { messages, systemPrompts } = convertInputToTanStackAI(input);
+    const { messages, systemPrompts, tools } = convertInputToTanStackAI(input);
     return chat({
       adapter: openaiText("gpt-6-luna"),
       messages,
       systemPrompts,
-      tools: [getWeather],
+      tools: [...tools, getWeather],
       abortController,
     });
   },
 });
 ```
+
+`convertInputToTanStackAI` also returns the frontend-defined tools as `tools`.
+Pass them to `chat()` with your server tools, or the model never sees them.
 </Tab>
 <Tab value="Custom">
 ```typescript title="src/copilotkit.ts"
@@ -313,11 +320,11 @@ const agent = new BuiltInAgent({
 });
 ```
 
-With `type: "custom"`, you yield AG-UI events directly. See the [AG-UI event reference](/vue/claude-sdk-python/backend/ag-ui) for all available event types.
+With `type: "custom"`, you yield AG-UI events directly. See the [AG-UI event reference](https://docs.ag-ui.com/concepts/events) for all available event types.
 </Tab>
 </Tabs>
 
-### With Reasoning (Thinking Models)
+### With Reasoning (Thinking Models) [#with-reasoning-thinking-models]
 
 <Tabs items={["AI SDK", "TanStack AI"]}>
 <Tab value="AI SDK">
@@ -348,16 +355,12 @@ const agent = new BuiltInAgent({
 Reasoning events (`REASONING_START`, `REASONING_MESSAGE_CONTENT`, `REASONING_END`) are automatically extracted from the AI SDK stream.
 
 <Callout type="info">
-Pick the model with reasoning **visibility** in mind. From Claude Opus 4.7 onward (including Sonnet 5 and Opus 5), Anthropic defaults thinking `display` to `"omitted"` — the model still reasons, but no reasoning text comes back, so the events above arrive empty. `@ai-sdk/anthropic` does not expose `display` yet, so choose a model that defaults to summarized thinking (such as `claude-sonnet-4-6`) when you want the reasoning to be visible.
+Pick the model with reasoning **visibility** in mind. Some Anthropic models return no reasoning text by default, so the events above arrive empty. See Anthropic's [extended thinking docs](https://docs.anthropic.com/en/docs/build-with-claude/extended-thinking) for the `display` setting.
 </Callout>
 
-Using `BuiltInAgent` without a custom factory? The same options go through its `providerOptions` — see [Advanced Configuration](/vue/claude-sdk-python/advanced-configuration#provider-specific-options).
+Using `BuiltInAgent` without a custom factory? The same options go through its `providerOptions`. See [Advanced Configuration](/advanced-configuration#provider-specific-options).
 </Tab>
 <Tab value="TanStack AI">
-<Callout type="warn">
-The TanStack AI converter does not surface reasoning events (`REASONING_START`, `REASONING_MESSAGE_CONTENT`, `REASONING_END`). Even if the underlying model supports thinking/reasoning, those events will not be forwarded to the frontend. Use the AI SDK backend if you need reasoning events.
-</Callout>
-
 ```typescript title="src/copilotkit.ts"
 import { BuiltInAgent, convertInputToTanStackAI } from "@copilotkit/runtime/v2";
 import { chat } from "@tanstack/ai";
@@ -379,10 +382,12 @@ const agent = new BuiltInAgent({
   },
 });
 ```
+
+Reasoning chunks from the model arrive as `REASONING_*` events.
 </Tab>
 </Tabs>
 
-### With System Prompt, Context, and State
+### With System Prompt, Context, and State [#with-system-prompt-context-and-state]
 
 <Tabs items={["AI SDK", "TanStack AI"]}>
 <Tab value="AI SDK">
@@ -455,7 +460,7 @@ const agent = new BuiltInAgent({
 </Tab>
 </Tabs>
 
-### With forwardedProps
+### With forwardedProps [#with-forwardedprops]
 
 Use `forwardedProps` only for non-secret, browser-controlled preferences. Validate
 each value against backend-owned limits before it affects execution. Never use
@@ -538,17 +543,13 @@ const agent = new BuiltInAgent({
 The examples above accept only explicit model choices and a bounded temperature.
 Forward those preferences from the frontend provider:
 
-
-
-
-
-## Helper Utilities
+## Helper Utilities [#helper-utilities]
 
 These utilities are exported from `@copilotkit/runtime/v2` to help convert between CopilotKit's input format and your backend's expected format:
 
 | Utility | Description |
 |---|---|
-| `convertInputToTanStackAI(input)` | Converts `RunAgentInput` to `{ messages, systemPrompts }` for TanStack AI's `chat()`. Handles system/developer messages, context, and state. |
+| `convertInputToTanStackAI(input)` | Converts `RunAgentInput` to `{ messages, systemPrompts, tools }` for TanStack AI's `chat()`. Handles system/developer messages, context, state, and frontend tools. |
 | `convertMessagesToVercelAISDKMessages(messages)` | Converts AG-UI messages to Vercel AI SDK's `ModelMessage[]` format. |
 | `convertToolsToVercelAITools(tools)` | Converts frontend-defined tools (JSON Schema) to AI SDK's `ToolSet`. |
 | `convertToolDefinitionsToVercelAITools(tools)` | Converts `defineTool()` definitions (Standard Schema) to AI SDK's `ToolSet`. |

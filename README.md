@@ -38,7 +38,7 @@ Claude Code CLI (bundled with claude-agent-sdk) → Anthropic API (claude-sonnet
 
 - **Backend language:** Python 3.13, FastAPI, `ag_ui_claude_sdk.ClaudeAgentAdapter`.
 - **The default runtime endpoint** (`/api/copilotkit`) asks the backend's `/health` which agents exist and registers them all, so adding an agent means adding one Python module.
-- **Pages about runtime configuration** (A2UI, MCP Apps, Open Generative UI, auth, runners, BuiltInAgent, model routers, threads) get their own base path, so their middleware never leaks into other routes.
+- **Pages about runtime configuration** (A2UI, Open Generative UI, auth, runners, BuiltInAgent, model routers, threads) get their own base path, so their middleware never leaks into other routes.
 - **Ports** are deliberately not the Quickstart's 5173/8200, so this harness can run beside the sibling harnesses. Every port can be overridden (§5).
 
 ## 3. Prerequisites
@@ -173,7 +173,6 @@ Each demo is at `<route>/demo-chat`. Each notes route repeats its prompt, pass/f
 ### Generative UI · Open-Ended and Tools
 | Route | Demonstrates | Try | Pass / Fail |
 |---|---|---|---|
-| `/generative-ui/mcp-apps` | `mcpApps` middleware with the public Excalidraw MCP App (needs internet) | "Draw a simple flowchart on the whiteboard: Idea → Build → Ship." | Pass: an Excalidraw iframe in the chat. |
 | `/generative-ui/open-generative-ui` | Sandboxed agent-written HTML, plus host sandbox functions | "Build me a simple greeting card." | Pass: a card streams into a sandboxed iframe. |
 | `/generative-ui/state-rendering` | Rendering the agent's in-progress state as UI | "Draft a one-paragraph product brief for a habit-tracking app." | ❌ The page's raw Messages API backend needs `ANTHROPIC_API_KEY`: RUN_ERROR "Could not resolve authentication method". Even with a key, the page's component reads state keys its backend never writes (§8). |
 | `/generative-ui/tool-rendering` | Rendering a backend tool call | "What's the weather in Tokyo?" | ⚠️ The generic card renders labelled `mcp__weather__get_weather`; the page's `WeatherToolCard` never does (§8). |
@@ -196,10 +195,10 @@ Each demo is at `<route>/demo-chat`. Each notes route repeats its prompt, pass/f
 |---|---|---|---|
 | `/built-in-agent` | `BuiltInAgent` on its own runtime | "What time is it in Tokyo?" | ⚠️ `/info` lists BuiltInAgent; the run fails with "Anthropic API key is missing" unless the runtime has a key. |
 | `/built-in-agent/*` (7 pages) | — | — | 🚫 These pages 404 under the Vue docs. |
-| `/backend/copilot-runtime` | Runtime modes, direct `agents__unsafe_dev_only`, header forwarding | "Reply with exactly: pong" in each mode | Pass: RUN_FINISHED in every mode; denied headers are stripped. |
-| `/backend/runtime-endpoints` | Every runtime HTTP route, with the raw AG-UI SSE of a real run | Click each probe button | Pass: `/info` 200, run streams, unknown agent 404. ⚠️ `/threads` returns 403 where the doc says it lists threads. |
-| `/backend/custom-agent` | BuiltInAgent factory mode (AI SDK, TanStack, custom) | Default factory: "What's the weather in San Francisco?" | Pass: "72°F" from the custom factory. Other factories need keys (⚠️). |
-| `/backend/agent-runner` | In-memory runner subclass, supersede, SQLite runner | "Remember the codeword PELICAN-42…" → **Remount** → **Read store** | Pass: replayed after remount, store 200. SQLite fails on a missing `better-sqlite3` (⚠️). |
+| `/backend/copilot-runtime` | Runtime modes, direct `agents__unsafe_dev_only`, header forwarding | A prompt through the runtime, then one in **Direct AG-UI connection** | Pass: the default key answers; the direct reply goes to `/agent/...` with no `/api` request. |
+| `/backend/runtime-endpoints` | Every runtime HTTP route, with the raw AG-UI SSE of a real run | Click each probe button | Pass: every route answers with the status the page documents (`/threads` 403 without `identifyUser`). |
+| `/backend/custom-agent` | BuiltInAgent factory mode (AI SDK, TanStack, custom) | "Name three planets in one short sentence." on AI SDK, then TanStack AI | ❌ AI SDK replies; TanStack AI fails with "chat() needs a threadId" (FINDINGS #5). |
+| `/backend/agent-runner` | In-memory runner subclass, supersede, SQLite runner | "Remember the codeword PELICAN-42…" → **Remount** → **Read store** | Pass: replayed after remount, store 200. SQLite loads (`better-sqlite3` installed as the page says). |
 | `/backend/ag-ui` | `agent.subscribe` callbacks and a raw event log | "Roll 3 dice please" | Pass: every callback in the doc's table fires, including the tool result. |
 | `/auth` | Runtime auth hooks and per-user thread ownership | "Reply with exactly: authorized", then Bob's token → read Alice's thread | Pass: Alice is served; Bob gets 403; no token gets 401. |
 
@@ -232,7 +231,6 @@ Each demo is at `<route>/demo-chat`. Each notes route repeats its prompt, pass/f
 | [Dynamic Schema A2UI](https://docs.copilotkit.ai/vue/claude-sdk-python/generative-ui/a2ui/dynamic-schema) | `/generative-ui/a2ui/dynamic-schema` | ⚠️ Partial | Basic catalog only |
 | [JSON Render](https://docs.copilotkit.ai/vue/claude-sdk-python/generative-ui/json-render) | `/generative-ui/json-render` | ⚠️ Partial | Spec arrives; React-only renderer |
 | [Hashbrown](https://docs.copilotkit.ai/vue/claude-sdk-python/generative-ui/hashbrown) | `/generative-ui/hashbrown` | ⚠️ Partial | Envelope arrives; no Vue package |
-| [MCP Apps](https://docs.copilotkit.ai/vue/claude-sdk-python/generative-ui/mcp-apps) | `/generative-ui/mcp-apps` | ✅ Working | Needs internet (Excalidraw) |
 | [Open Generative UI](https://docs.copilotkit.ai/vue/claude-sdk-python/generative-ui/open-generative-ui) | `/generative-ui/open-generative-ui` | ✅ Working | Doc code is React only, ported |
 | [State Rendering](https://docs.copilotkit.ai/vue/claude-sdk-python/generative-ui/state-rendering) | `/generative-ui/state-rendering` | ❌ Broken | Raw Messages API backend needs `ANTHROPIC_API_KEY`; frontend/backend state keys don't match |
 | [Tool Rendering](https://docs.copilotkit.ai/vue/claude-sdk-python/generative-ui/tool-rendering) | `/generative-ui/tool-rendering` | ⚠️ Partial | `mcp__weather__` prefix not stripped |
@@ -247,9 +245,9 @@ Each demo is at `<route>/demo-chat`. Each notes route repeats its prompt, pass/f
 | [Built-in Agent](https://docs.copilotkit.ai/vue/claude-sdk-python/built-in-agent) | `/built-in-agent` | ⚠️ Partial | Needs a model key in the runtime env |
 | Server Tools · MCP servers · Advanced Configuration · Model Selection · OpenAI · Anthropic · Google | `/built-in-agent/*` | 🚫 Not available for Vue | 404 under `/vue/claude-sdk-python` (both URL forms checked) |
 | [Copilot Runtime](https://docs.copilotkit.ai/vue/claude-sdk-python/backend/copilot-runtime) | `/backend/copilot-runtime` | ✅ Working | |
-| [Runtime HTTP endpoints](https://docs.copilotkit.ai/vue/claude-sdk-python/backend/runtime-endpoints) | `/backend/runtime-endpoints` | ⚠️ Partial | `/threads` 403 vs doc |
-| [Use any model router](https://docs.copilotkit.ai/vue/claude-sdk-python/backend/custom-agent) | `/backend/custom-agent` | ⚠️ Partial | Only the keyless custom factory runs |
-| [AgentRunner and persistence](https://docs.copilotkit.ai/vue/claude-sdk-python/backend/agent-runner) | `/backend/agent-runner` | ⚠️ Partial | SQLite runner: `better-sqlite3` missing |
+| [Runtime HTTP endpoints](https://docs.copilotkit.ai/vue/claude-sdk-python/backend/runtime-endpoints) | `/backend/runtime-endpoints` | ✅ Working | |
+| [Use any model router](https://docs.copilotkit.ai/vue/claude-sdk-python/backend/custom-agent) | `/backend/custom-agent` | ❌ Broken | TanStack AI: "chat() needs a threadId" |
+| [AgentRunner and persistence](https://docs.copilotkit.ai/vue/claude-sdk-python/backend/agent-runner) | `/backend/agent-runner` | ✅ Working | |
 | [Connect AG-UI agents](https://docs.copilotkit.ai/vue/claude-sdk-python/backend/ag-ui) | `/backend/ag-ui` | ✅ Working | Vue page has no code; React ported |
 | [Authentication](https://docs.copilotkit.ai/vue/claude-sdk-python/auth) | `/auth` | ✅ Working | Frontend sample is React, ported |
 | [Sub-Agents](https://docs.copilotkit.ai/vue/claude-sdk-python/multi-agent/subagents) | `/multi-agent/subagents` | ❌ Broken | Raw Messages API backend needs `ANTHROPIC_API_KEY` |
@@ -280,7 +278,7 @@ Each demo is at `<route>/demo-chat`. Each notes route repeats its prompt, pass/f
 15. **Tool Rendering field mismatch:** the Vue card uses `city`, but the published Python tool takes `location`. Kept as published.
 16. **Model-router samples** import `createCopilotRuntimeHandler` but call `createCopilotEndpoint`. The AI SDK "With Tools" `ToolSet` doesn't typecheck against `ai@7`, and TanStack's `chat()` needs a `threadId`. [Use any model router](https://docs.copilotkit.ai/vue/claude-sdk-python/backend/custom-agent)
 17. **Typecheck failures in published samples:** `exportA2UICatalog(shopUI, …)` (TS2345), `render: <SFC>` in `useHumanInTheLoop` (TS2322), `openGenUiSandboxFunctions`, and the `labels` object. Each is widened with a cast; runtime behaviour is unchanged.
-18. **Missing pieces on pages:** State and actions has no layout component in its catalog, no `useCartStore` and no `onChoose` component; MCP Apps uses the placeholder `mcp.example.com` (Excalidraw from the page's list is used instead); the Built-in Agent page is a TODO placeholder; the prebuilt-components pages link to `/vue/claude-sdk-python/vue/…` (404).
+18. **Missing pieces on pages:** State and actions has no layout component in its catalog, no `useCartStore` and no `onChoose` component; the Built-in Agent page is a TODO placeholder; the prebuilt-components pages link to `/vue/claude-sdk-python/vue/…` (404).
 
 **Harness-only choices (not doc code)**
 
@@ -362,7 +360,7 @@ doc-snapshot/                    raw markdown of every tracked doc page + manife
 - **Custom Look and Feel:** [Slots](https://docs.copilotkit.ai/vue/claude-sdk-python/custom-look-and-feel/slots) · [Fully Headless UI](https://docs.copilotkit.ai/vue/claude-sdk-python/custom-look-and-feel/headless-ui) · [Programmatic Control](https://docs.copilotkit.ai/vue/claude-sdk-python/programmatic-control) · [Inspector](https://docs.copilotkit.ai/vue/claude-sdk-python/inspector)
 - **Threads:** [Threads Drawer](https://docs.copilotkit.ai/vue/claude-sdk-python/prebuilt-components/copilot-threads-drawer) · [Headless Threads](https://docs.copilotkit.ai/vue/claude-sdk-python/headless-threads) · [Thread & History Lifecycle](https://docs.copilotkit.ai/vue/claude-sdk-python/threads-lifecycle)
 - **Generative UI · Declarative:** [Components and surfaces](https://docs.copilotkit.ai/vue/claude-sdk-python/generative-ui/components) · [Surfaces](https://docs.copilotkit.ai/vue/claude-sdk-python/generative-ui/components/surfaces) · [Catalogs](https://docs.copilotkit.ai/vue/claude-sdk-python/generative-ui/components/catalogs) · [Standard catalog](https://docs.copilotkit.ai/vue/claude-sdk-python/generative-ui/components/standard-catalog) · [State and actions](https://docs.copilotkit.ai/vue/claude-sdk-python/generative-ui/components/state-and-actions) · [Theming](https://docs.copilotkit.ai/vue/claude-sdk-python/generative-ui/components/theming) · [Transports](https://docs.copilotkit.ai/vue/claude-sdk-python/generative-ui/components/transports) · [Markdown mode](https://docs.copilotkit.ai/vue/claude-sdk-python/generative-ui/components/markdown-mode) · [Adopt from A2UI](https://docs.copilotkit.ai/vue/claude-sdk-python/generative-ui/components/from-a2ui) · [A2UI](https://docs.copilotkit.ai/vue/claude-sdk-python/generative-ui/a2ui) · [Fixed Schema](https://docs.copilotkit.ai/vue/claude-sdk-python/generative-ui/a2ui/fixed-schema) · [Dynamic Schema](https://docs.copilotkit.ai/vue/claude-sdk-python/generative-ui/a2ui/dynamic-schema) · [JSON Render](https://docs.copilotkit.ai/vue/claude-sdk-python/generative-ui/json-render) · [Hashbrown](https://docs.copilotkit.ai/vue/claude-sdk-python/generative-ui/hashbrown)
-- **Generative UI · Open-Ended and Tools:** [MCP Apps](https://docs.copilotkit.ai/vue/claude-sdk-python/generative-ui/mcp-apps) · [Open Generative UI](https://docs.copilotkit.ai/vue/claude-sdk-python/generative-ui/open-generative-ui) · [Tool Rendering](https://docs.copilotkit.ai/vue/claude-sdk-python/generative-ui/tool-rendering) · [Components as Tools](https://docs.copilotkit.ai/vue/claude-sdk-python/generative-ui/tool-based)
+- **Generative UI · Open-Ended and Tools:** [Open Generative UI](https://docs.copilotkit.ai/vue/claude-sdk-python/generative-ui/open-generative-ui) · [Tool Rendering](https://docs.copilotkit.ai/vue/claude-sdk-python/generative-ui/tool-rendering) · [Components as Tools](https://docs.copilotkit.ai/vue/claude-sdk-python/generative-ui/tool-based)
 - **App Control:** [Frontend Tools](https://docs.copilotkit.ai/vue/claude-sdk-python/frontend-tools)
 - **Shared State:** [Shared State](https://docs.copilotkit.ai/vue/claude-sdk-python/shared-state) · [Render agent state in your app](https://docs.copilotkit.ai/vue/claude-sdk-python/shared-state/rendering-in-app) · [Agent Read-Only Context](https://docs.copilotkit.ai/vue/claude-sdk-python/shared-state/agent-readonly)
 - **Human In The Loop:** [HITL Overview](https://docs.copilotkit.ai/vue/claude-sdk-python/human-in-the-loop) · [Governed Action Approval UI](https://docs.copilotkit.ai/vue/claude-sdk-python/human-in-the-loop/governed-actions)

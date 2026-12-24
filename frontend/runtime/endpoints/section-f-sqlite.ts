@@ -6,9 +6,11 @@
  *   runner: new SqliteAgentRunner({ dbPath: "./data/threads.db" })
  *
  * `@copilotkit/sqlite-runner` statically imports its `better-sqlite3` peer
- * dependency, which is not installed in this harness. The import therefore
- * fails, and that failure is what this endpoint reports.
+ * dependency. Since 2026-12-24 the page's install step
+ * (`npm install @copilotkit/sqlite-runner better-sqlite3`) is followed, so the
+ * runner loads; if the native module is missing, this endpoint reports that error.
  */
+import { mkdirSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { CopilotRuntime } from "@copilotkit/runtime/v2";
 
@@ -18,6 +20,10 @@ const basePath = "/api/copilotkit-section-f-sqlite";
 
 let runtime: CopilotRuntime | undefined;
 let constructionError: string | undefined;
+
+// ADDED: the page's dbPath "./data/threads.db" needs ./data to exist ("Cannot open database because
+// the directory does not exist"); the page never says to create it (FINDINGS.md minor note).
+mkdirSync("./data", { recursive: true });
 
 try {
   // NOT DOC CODE: a dynamic import instead of the page's static

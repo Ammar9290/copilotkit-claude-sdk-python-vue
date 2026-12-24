@@ -6,7 +6,7 @@
  * What the recorder does on each Vue demo once it is open. A page with no
  * entry falls back to `runPromptAction` (helpers.ts) — type the prompt, submit,
  * wait for the reply. That is right only where the reply itself is the feature
- * (Quickstart, Inspector, Copilot Runtime). Everywhere else a handler in
+ * (Quickstart, the plain Components pages). Everywhere else a handler in
  * `cls.actions.ts` checks that the page's feature actually worked.
  */
 
@@ -23,7 +23,6 @@ export const ACTION_MAP: Record<string, PageActionHandler> = {
   'custom-look-and-feel-headless-ui': A.runHeadlessUiAction,
   'programmatic-control': A.runProgrammaticAction,
 
-  'generative-ui-mcp-apps': A.runMcpAppsAction,
   'generative-ui-state-rendering': A.runStateRenderingAction,
   'generative-ui-tool-rendering': A.runToolRenderingAction,
   'generative-ui-tool-based': A.runToolBasedAction,
@@ -50,6 +49,12 @@ export const ACTION_MAP: Record<string, PageActionHandler> = {
   'generative-ui-components-markdown-mode': A.runMarkdownModeAction,
   'generative-ui-components-from-a2ui': A.runFromA2uiAction,
 
+  // ADDED 2026-12-24 (owner's decision): the five Backend pages, each checked on its own claim.
+  'backend-copilot-runtime': A.runCopilotRuntimeAction,
+  'backend-runtime-endpoints': A.runRuntimeEndpointsAction,
+  'backend-custom-agent': A.runCustomAgentAction,
+  'backend-agent-runner': A.runAgentRunnerAction,
+  'backend-ag-ui': A.runAgUiAction,
 };
 
 /**
@@ -65,7 +70,6 @@ const warm = (base: string) => ({ warmPaths: [`${base}/info`] });
 export const READY_OPTIONS: Record<string, Partial<ReadyOptions>> = {
   'prebuilt-components-copilot-threads-drawer': warm('/api/copilotkit-section-a-threads'),
   'headless-threads': warm('/api/copilotkit-section-a-threads'),
-  'generative-ui-mcp-apps': warm('/api/copilotkit-section-d-mcp-apps'),
   'shared-state': warm('/api/copilotkit-section-e'),
   'multi-agent-subagents': warm('/api/copilotkit-section-e'),
   // These two agents are reached directly (/agent/…), not through a runtime base path.
@@ -74,6 +78,11 @@ export const READY_OPTIONS: Record<string, Partial<ReadyOptions>> = {
   'custom-look-and-feel-slots': { inputSelector: 'button.welcome-action' }, // plain CSS: page-ready also runs it through document.querySelector
   'custom-look-and-feel-headless-ui': { inputSelector: A.HEADLESS_INPUT },
   'programmatic-control': { inputSelector: '[data-testid="run-agent"]' },
+  // ADDED 2026-12-24: Backend pages.
+  'backend-copilot-runtime': warm('/api/copilotkit-section-f-runtime'),
+  'backend-runtime-endpoints': { ...warm('/api/copilotkit-section-f-runtime'), inputSelector: '[data-testid="run-info"]' },
+  'backend-custom-agent': warm('/api/copilotkit-section-f-router'),
+  'backend-agent-runner': warm('/api/copilotkit-section-f-runner'),
 };
 
 export async function executePageAction(

@@ -250,27 +250,6 @@
       "clip": null
     },
     {
-      "id": "generative-ui-mcp-apps",
-      "label": "MCP Apps",
-      "kind": "guide",
-      "group": "Generative UI",
-      "child": true,
-      "docPath": "generative-ui/mcp-apps",
-      "reachable": "sidebar",
-      "status": "✅",
-      "findings": [],
-      "notes": [
-        "Not in the team doc; status from the source harness's own status data (QA-RULES §8/§8a): ✅ working (public Excalidraw MCP App, needs internet)."
-      ],
-      "probed": false,
-      "links": [
-        {
-          "clip": "CLS-vue-12-MCPApps",
-          "loom": null
-        }
-      ]
-    },
-    {
       "id": "generative-ui-components",
       "label": "Components and surfaces",
       "kind": "guide",
@@ -586,23 +565,6 @@
       ]
     },
     {
-      "id": "webmcp",
-      "label": "WebMCP",
-      "kind": "guide",
-      "group": "Human-in-the-loop",
-      "child": true,
-      "docPath": "webmcp",
-      "reachable": "sidebar",
-      "status": "N/A",
-      "findings": [],
-      "notes": [
-        "Live page has code (navigator.modelContext WebMCP tools) but needs a WebMCP-enabled browser that CI and the probe lack: untestable here, kept N/A, not built (2026-12-07).",
-        "2026-12-09: page rewritten (HIGH code drift); it still needs Chrome 149+ with chrome://flags/#enable-webmcp-testing or an origin trial plus Chrome's Model Context Tool Inspector extension, which the CI/probe Chromium lacks -> still N/A, not filmed."
-      ],
-      "probed": false,
-      "links": []
-    },
-    {
       "id": "multi-agent-subagents",
       "label": "Sub-agents",
       "kind": "guide",
@@ -629,13 +591,15 @@
       "child": true,
       "docPath": "backend/copilot-runtime",
       "reachable": "sidebar",
-      "excluded": "Backend section of the docs sidebar: out of scope (QA-RULES §9)",
-      "status": null,
+      "excluded": false,
+      "status": "✅",
       "findings": [],
       "notes": [
-        "Not tested: Backend section (QA-RULES §9). Team doc: ✅; route kept in the app."
+        "2026-12-24: taken out of the QA-RULES §9 Backend exclusion by the owner's decision (only this and four other Backend pages); route re-checked against the live Vue doc, recorder entry 31-35 with a check on the page's own claim.",
+        "Live page rewritten since the snapshot (snapshot refreshed); code samples unchanged: CopilotRuntime + InMemoryAgentRunner, the 'default' key, forwardHeaders, and the 'Connecting to an AG-UI agent directly' HttpAgent + agents__unsafe_dev_only (URL re-pointed to /agent/section-f-copilot-runtime, CHANGED).",
+        "Local probe 2026-12-24 (CopilotKit 1.92.0, Claude agents on the env's model setting, CLAUDE_MODEL/ANTHROPIC_MODEL unchanged): 2/2 pass: <CopilotChat /> with no agent-id answers through the runtime's default key, then the direct connection answers via /agent/section-f-copilot-runtime with no /api/copilotkit request."
       ],
-      "probed": false,
+      "probed": true,
       "links": []
     },
     {
@@ -646,13 +610,15 @@
       "child": true,
       "docPath": "backend/runtime-endpoints",
       "reachable": "sidebar",
-      "excluded": "Backend section of the docs sidebar: out of scope (QA-RULES §9)",
-      "status": null,
+      "excluded": false,
+      "status": "✅",
       "findings": [],
       "notes": [
-        "Not tested: Backend section (QA-RULES §9). Route kept in the app."
+        "2026-12-24: taken out of the QA-RULES §9 Backend exclusion by the owner's decision (only this and four other Backend pages); route re-checked against the live Vue doc, recorder entry 31-35 with a check on the page's own claim.",
+        "Live page rewritten since the snapshot (snapshot refreshed); routes and statuses unchanged. The page now documents GET /threads 403 without identifyUser, which the runtime does.",
+        "Local probe 2026-12-24 (CopilotKit 1.92.0, Claude agents on the env's model setting, CLAUDE_MODEL/ANTHROPIC_MODEL unchanged): 2/2 pass: /info 200, run streams RUN_FINISHED, connect 200, unknown agent 404, invalid stop body 400, threads 403, messages/events/state 200, inspector-metadata 204, single-route info envelope 200."
       ],
-      "probed": false,
+      "probed": true,
       "links": []
     },
     {
@@ -663,13 +629,18 @@
       "child": true,
       "docPath": "backend/custom-agent",
       "reachable": "sidebar",
-      "excluded": "Backend section of the docs sidebar: out of scope (QA-RULES §9)",
-      "status": null,
-      "findings": [],
-      "notes": [
-        "Not tested: Backend section (QA-RULES §9). Route kept in the app."
+      "excluded": false,
+      "status": "❌",
+      "findings": [
+        5
       ],
-      "probed": false,
+      "notes": [
+        "2026-12-24: taken out of the QA-RULES §9 Backend exclusion by the owner's decision (only this and four other Backend pages); route re-checked against the live Vue doc, recorder entry 31-35 with a check on the page's own claim.",
+        "Live page retitled 'Use your own LLM backend (factory mode)' (sidebar still 'Use any model router'); snapshot refreshed. Quick Start AI SDK is now its own verbatim agent (aisdk), With Tools AI SDK split out (aisdk-tools); TanStack AI Quick Start unchanged and verbatim. OpenAI key from frontend/.env.",
+        "Issue: the TanStack AI Quick Start fails on every run with \"chat() needs a threadId\" (@tanstack/ai 1.11.0); the chat gets only a RUN_ERROR (FINDINGS #5). The AI SDK Quick Start replies.",
+        "Local probe 2026-12-24 (CopilotKit 1.92.0, Claude agents on the env's model setting, CLAUDE_MODEL/ANTHROPIC_MODEL unchanged): 2/2 fail (AI SDK step passes, TanStack step fails), model-independent: the factories call OpenAI gpt-6-luna from the Node runtime."
+      ],
+      "probed": true,
       "links": []
     },
     {
@@ -680,13 +651,15 @@
       "child": true,
       "docPath": "backend/agent-runner",
       "reachable": "sidebar",
-      "excluded": "Backend section of the docs sidebar: out of scope (QA-RULES §9)",
-      "status": null,
+      "excluded": false,
+      "status": "✅",
       "findings": [],
       "notes": [
-        "Not tested: Backend section (QA-RULES §9). Route kept in the app."
+        "2026-12-24: taken out of the QA-RULES §9 Backend exclusion by the owner's decision (only this and four other Backend pages); route re-checked against the live Vue doc, recorder entry 31-35 with a check on the page's own claim.",
+        "Live page rewritten (snapshot refreshed); it now says to install better-sqlite3, which was done (npm install better-sqlite3), so SqliteAgentRunner loads; ./data must exist for its dbPath (ADDED mkdirSync, FINDINGS minor note). MyRunner, the bounds and onConcurrentRun: \"supersede\" are unchanged.",
+        "Local probe 2026-12-24 (CopilotKit 1.92.0, Claude agents on the env's model setting, CLAUDE_MODEL/ANTHROPIC_MODEL unchanged): 2/2 pass: after the provider is remounted with the same threadId, connect() replays the PELICAN-42 message and the reply; GET /threads/:id/messages 200 holds the thread."
       ],
-      "probed": false,
+      "probed": true,
       "links": []
     },
     {
@@ -697,13 +670,15 @@
       "child": true,
       "docPath": "backend/ag-ui",
       "reachable": "sidebar",
-      "excluded": "Backend section of the docs sidebar: out of scope (QA-RULES §9)",
-      "status": null,
+      "excluded": false,
+      "status": "✅",
       "findings": [],
       "notes": [
-        "Not tested: Backend section (QA-RULES §9). Route kept in the app."
+        "2026-12-24: taken out of the QA-RULES §9 Backend exclusion by the owner's decision (only this and four other Backend pages); route re-checked against the live Vue doc, recorder entry 31-35 with a check on the page's own claim.",
+        "Live page rewritten (snapshot refreshed); it shows only the runtime HttpAgent registration and the callback table, no Vue subscription code (FINDINGS minor note). section-f-ag-ui is a Python ClaudeAgentAdapter with a repo-authored roll_dice MCP tool (backend/src/agents/routes/section_f.py, NOT DOC CODE) so the tool-call callbacks fire.",
+        "Local probe 2026-12-24 (CopilotKit 1.92.0, Claude agents on the env's model setting, CLAUDE_MODEL/ANTHROPIC_MODEL unchanged): 2/2 pass: agent.subscribe logs onRunStartedEvent, onTextMessageContentEvent, onToolCallEndEvent, onToolCallResultEvent and onRunFinishedEvent."
       ],
-      "probed": false,
+      "probed": true,
       "links": []
     },
     {

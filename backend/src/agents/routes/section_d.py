@@ -35,6 +35,5 @@ AGENTS = {
         "(make up plausible values; you have no live weather data) and then add one short sentence.",
     ),
     "frontend-tools": build_adapter("frontend-tools", _SHORT),
-    "generative-ui-mcp-apps": build_adapter("generative-ui-mcp-apps", _SHORT),
     "open-gen-ui": build_adapter("open-gen-ui", _SHORT),
 }

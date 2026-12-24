@@ -7,41 +7,6 @@ const GEN = "frontend/src/pages/generative-ui";
 
 export const openEnded: RouteMeta[] = [
   {
-    path: "/generative-ui/mcp-apps",
-    title: "MCP Apps",
-    docPath: "generative-ui/mcp-apps",
-    summary:
-      "A runtime with one `mcpApps.servers` entry (Excalidraw's public MCP App, pinned `serverId`) and a plain `CopilotChat`. The MCP server's UI tools are added to the run, and the built-in renderer draws the tool's UI resource as a sandboxed iframe.",
-    status: "working",
-    statusNote:
-      "Verified: the agent called the Excalidraw MCP App's tool and the whiteboard iframe rendered inline with the diagram. Needs internet for the public server.",
-    hasDemo: true,
-    agentId: "generative-ui-mcp-apps",
-    runtimePath: "/api/copilotkit-section-d-mcp-apps",
-    tryIt: {
-      prompts: ["Draw a simple flowchart on the whiteboard: Idea → Build → Ship."],
-      expect: "An Excalidraw iframe with the diagram renders inline in the chat. The run ends at the tool call, so no assistant text follows it.",
-      fail: "Text only (the agent never called the MCP App's tool), or an error because the public server can't be reached.",
-    },
-    sources: P(
-      "/generative-ui/mcp-apps",
-      "frontend/runtime/endpoints/section-d-mcp-apps.ts",
-      "backend/src/agents/routes/section_d.py",
-    ),
-    notes: [
-      {
-        title: "Which MCP server",
-        tone: "info",
-        html: "The page's runtime sample uses the placeholder <code>https://mcp.example.com/mcp</code>. This harness points at <code>https://mcp.excalidraw.com/mcp</code> (serverId <code>excalidraw</code>), the first server in the page's \"Example MCP servers\" list, so the demo needs internet access. Set <code>MCP_APPS_SERVER_URL</code> / <code>MCP_APPS_SERVER_ID</code> on the runtime process to use another server.",
-      },
-      {
-        title: "How the Python agent sees the MCP tools",
-        tone: "info",
-        html: "The runtime's MCP Apps middleware adds the server's UI tools to the run's <code>tools</code>. The Python adapter treats them like any frontend tool: it serves them from its <code>ag_ui</code> MCP server and ends the run when Claude calls one. The middleware then runs the call against the MCP server and emits the <code>mcp-apps</code> activity that the Vue renderer draws. No backend configuration is needed.",
-      },
-    ],
-  },
-  {
     path: "/generative-ui/open-generative-ui",
     title: "Open Generative UI",
     docPath: "generative-ui/open-generative-ui",

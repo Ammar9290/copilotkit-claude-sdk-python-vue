@@ -14,36 +14,36 @@
       "file": "pages/vue__claude-sdk-python__backend__ag-ui.md",
       "url": "https://docs.copilotkit.ai/vue/claude-sdk-python/backend/ag-ui",
       "title": "Connect AG-UI agents",
-      "sha256": "30a6226f21ac0344",
-      "bytes": 2630
+      "sha256": "e744e4ac958dc308",
+      "bytes": 2944
     },
     {
       "file": "pages/vue__claude-sdk-python__backend__agent-runner.md",
       "url": "https://docs.copilotkit.ai/vue/claude-sdk-python/backend/agent-runner",
       "title": "AgentRunner and persistence",
-      "sha256": "0c214859bed43ddb",
-      "bytes": 14677
+      "sha256": "587817f943a6bafb",
+      "bytes": 15081
     },
     {
       "file": "pages/vue__claude-sdk-python__backend__copilot-runtime.md",
       "url": "https://docs.copilotkit.ai/vue/claude-sdk-python/backend/copilot-runtime",
       "title": "Copilot Runtime",
-      "sha256": "401dcb26669b0e05",
-      "bytes": 19586
+      "sha256": "f1b956d7798d219b",
+      "bytes": 17092
     },
     {
       "file": "pages/vue__claude-sdk-python__backend__custom-agent.md",
       "url": "https://docs.copilotkit.ai/vue/claude-sdk-python/backend/custom-agent",
       "title": "Use any model router",
-      "sha256": "1ca17d4d46d207d1",
-      "bytes": 18056
+      "sha256": "a462c689671273ea",
+      "bytes": 18061
     },
     {
       "file": "pages/vue__claude-sdk-python__backend__runtime-endpoints.md",
       "url": "https://docs.copilotkit.ai/vue/claude-sdk-python/backend/runtime-endpoints",
       "title": "Runtime HTTP endpoints",
-      "sha256": "a7e5068fd4eb068b",
-      "bytes": 26891
+      "sha256": "5e59ab927a26b7cb",
+      "bytes": 28027
     },
     {
       "file": "pages/vue__claude-sdk-python__built-in-agent.md",
@@ -184,13 +184,6 @@
       "title": "JSON Render",
       "sha256": "44afc5d7809148db",
       "bytes": 10082
-    },
-    {
-      "file": "pages/vue__claude-sdk-python__generative-ui__mcp-apps.md",
-      "url": "https://docs.copilotkit.ai/vue/claude-sdk-python/generative-ui/mcp-apps",
-      "title": "MCP Apps",
-      "sha256": "a56ae2f57bffbfdd",
-      "bytes": 5458
     },
     {
       "file": "pages/vue__claude-sdk-python__generative-ui__open-generative-ui.md",

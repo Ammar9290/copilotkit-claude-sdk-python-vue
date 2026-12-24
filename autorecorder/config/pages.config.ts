@@ -8,9 +8,12 @@
  * Entries were taken from the source harness (generated from its nav config); the
  * generator is not part of this repo, so this file is now edited by hand.
  *
+ * Since 2026-12-24 MCP Apps and WebMCP are removed (owner's decision); the pages after MCP Apps
+ * pin their old clip number with videoFile, and five Backend pages (owner's decision, out of the
+ * QA-RULES §9 exclusion) are appended as 31-35.
+ *
  * Not registered (built routes stay in the app):
- *  - Backend sidebar section (Runtime pages, Inspector) and Authentication: out of scope
- *    (QA-RULES §9), `excluded` in assignment.json.
+ *  - Inspector and Authentication: out of scope (QA-RULES §9), `excluded` in assignment.json.
  *  - Thread & History Lifecycle: Intelligence section (QA-RULES §9).
  *  - Generative UI A2UI/json-render/Hashbrown/Open Generative UI, Built-in Agent: not in the Vue
  *    sidebar. (Components and surfaces + its sub-pages: registered at the end, owner's request.)
@@ -198,22 +201,10 @@ export const PAGES = definePages([
     "waitAfterPromptMs": 4000
   },
   {
-    "id": "generative-ui-mcp-apps",
-    "name": "MCP Apps",
-    "videoName": "MCPApps",
-    "docPath": "generative-ui/mcp-apps",
-    "route": "generative-ui/mcp-apps",
-    "ideFile": "frontend/src/pages/generative-ui/mcp-apps/Demo.vue",
-    "startLine": 22,
-    "endLine": 24,
-    "extraTabs": [],
-    "prompt": "Draw a simple flowchart on the whiteboard: Idea → Build → Ship.",
-    "waitAfterPromptMs": 4000
-  },
-  {
     "id": "shared-state",
     "name": "Shared State",
     "videoName": "SharedState",
+    "videoFile": "13-SharedState", // CHANGED 2026-12-24: keeps its clip number after MCP Apps was removed (owner's decision)
     "docPath": "shared-state",
     "route": "shared-state",
     "ideFile": "frontend/src/pages/shared-state/Demo.vue",
@@ -227,6 +218,7 @@ export const PAGES = definePages([
     "id": "shared-state-rendering-in-app",
     "name": "Render agent state in your app",
     "videoName": "RenderAgentStateInYourApp",
+    "videoFile": "14-RenderAgentStateInYourApp", // CHANGED 2026-12-24: keeps its clip number after MCP Apps was removed (owner's decision)
     "docPath": "shared-state/rendering-in-app",
     "route": "shared-state/rendering-in-app",
     "ideFile": "frontend/src/pages/shared-state/rendering-in-app/Demo.vue",
@@ -240,6 +232,7 @@ export const PAGES = definePages([
     "id": "shared-state-streaming",
     "name": "State Streaming",
     "videoName": "StateStreaming",
+    "videoFile": "15-StateStreaming", // CHANGED 2026-12-24: keeps its clip number after MCP Apps was removed (owner's decision)
     "docPath": "shared-state/streaming",
     "route": "shared-state/streaming",
     "ideFile": "frontend/src/pages/shared-state/streaming/Demo.vue",
@@ -253,6 +246,7 @@ export const PAGES = definePages([
     "id": "shared-state-agent-readonly",
     "name": "Agent Read-Only Context",
     "videoName": "AgentReadOnlyContext",
+    "videoFile": "16-AgentReadOnlyContext", // CHANGED 2026-12-24: keeps its clip number after MCP Apps was removed (owner's decision)
     "docPath": "shared-state/agent-readonly",
     "route": "shared-state/agent-readonly",
     "ideFile": "frontend/src/pages/shared-state/agent-readonly/Demo.vue",
@@ -266,6 +260,7 @@ export const PAGES = definePages([
     "id": "human-in-the-loop",
     "name": "HITL Overview",
     "videoName": "HITLOverview",
+    "videoFile": "17-HITLOverview", // CHANGED 2026-12-24: keeps its clip number after MCP Apps was removed (owner's decision)
     "docPath": "human-in-the-loop",
     "route": "human-in-the-loop",
     "ideFile": "frontend/src/pages/human-in-the-loop/Demo.vue",
@@ -279,6 +274,7 @@ export const PAGES = definePages([
     "id": "human-in-the-loop-governed-actions",
     "name": "Governed Action Approval UI",
     "videoName": "GovernedActionApprovalUI",
+    "videoFile": "18-GovernedActionApprovalUI", // CHANGED 2026-12-24: keeps its clip number after MCP Apps was removed (owner's decision)
     "docPath": "human-in-the-loop/governed-actions",
     "route": "human-in-the-loop/governed-actions",
     "ideFile": "frontend/src/pages/human-in-the-loop/governed-actions/Demo.vue",
@@ -292,6 +288,7 @@ export const PAGES = definePages([
     "id": "human-in-the-loop-useinterrupt",
     "name": "Pausing the Agent for Input",
     "videoName": "PausingTheAgentForInput",
+    "videoFile": "19-PausingTheAgentForInput", // CHANGED 2026-12-24: keeps its clip number after MCP Apps was removed (owner's decision)
     "docPath": "human-in-the-loop/useInterrupt",
     "route": "human-in-the-loop/useInterrupt",
     "ideFile": "frontend/src/pages/human-in-the-loop/useInterrupt/MeetingTool.vue",
@@ -305,6 +302,7 @@ export const PAGES = definePages([
     "id": "human-in-the-loop-headless",
     "name": "Headless Interrupts",
     "videoName": "HeadlessInterrupts",
+    "videoFile": "20-HeadlessInterrupts", // CHANGED 2026-12-24: keeps its clip number after MCP Apps was removed (owner's decision)
     "docPath": "human-in-the-loop/headless",
     "route": "human-in-the-loop/headless",
     "ideFile": "frontend/src/pages/human-in-the-loop/headless/HeadlessApprovalPanel.vue",
@@ -318,6 +316,7 @@ export const PAGES = definePages([
     "id": "multi-agent-subagents",
     "name": "SubAgents",
     "videoName": "SubAgents",
+    "videoFile": "21-SubAgents", // CHANGED 2026-12-24: keeps its clip number after MCP Apps was removed (owner's decision)
     "docPath": "multi-agent/subagents",
     "route": "multi-agent/subagents",
     "ideFile": "frontend/src/pages/multi-agent/subagents/Demo.vue",
@@ -333,6 +332,7 @@ export const PAGES = definePages([
     "id": "generative-ui-components",
     "name": "Components and surfaces",
     "videoName": "ComponentsAndSurfaces",
+    "videoFile": "22-ComponentsAndSurfaces", // CHANGED 2026-12-24: keeps its clip number after MCP Apps was removed (owner's decision)
     "docPath": "https://docs.copilotkit.ai/claude-sdk-python/generative-ui/components",
     "route": "generative-ui/components",
     "ideFile": "frontend/genui-components/server.ts",
@@ -353,6 +353,7 @@ export const PAGES = definePages([
     "id": "generative-ui-components-surfaces",
     "name": "Components · Surfaces",
     "videoName": "ComponentsSurfaces",
+    "videoFile": "23-ComponentsSurfaces", // CHANGED 2026-12-24: keeps its clip number after MCP Apps was removed (owner's decision)
     "docPath": "https://docs.copilotkit.ai/claude-sdk-python/generative-ui/components/surfaces",
     "route": "generative-ui/components/surfaces",
     "ideFile": "frontend/src/pages/generative-ui/components/surfaces/FeaturedProducts.vue",
@@ -372,6 +373,7 @@ export const PAGES = definePages([
     "id": "generative-ui-components-catalogs",
     "name": "Components · Catalogs",
     "videoName": "ComponentsCatalogs",
+    "videoFile": "24-ComponentsCatalogs", // CHANGED 2026-12-24: keeps its clip number after MCP Apps was removed (owner's decision)
     "docPath": "https://docs.copilotkit.ai/claude-sdk-python/generative-ui/components/catalogs",
     "route": "generative-ui/components/catalogs",
     "ideFile": "frontend/src/pages/generative-ui/components/_shared/shop-ui.ts",
@@ -392,6 +394,7 @@ export const PAGES = definePages([
     "id": "generative-ui-components-standard-catalog",
     "name": "Components · Standard catalog",
     "videoName": "ComponentsStandardCatalog",
+    "videoFile": "25-ComponentsStandardCatalog", // CHANGED 2026-12-24: keeps its clip number after MCP Apps was removed (owner's decision)
     "docPath": "https://docs.copilotkit.ai/claude-sdk-python/generative-ui/components/standard-catalog",
     "route": "generative-ui/components/standard-catalog",
     "ideFile": "frontend/src/pages/generative-ui/components/standard-catalog/Demo.vue",
@@ -411,6 +414,7 @@ export const PAGES = definePages([
     "id": "generative-ui-components-state-and-actions",
     "name": "Components · State and actions",
     "videoName": "ComponentsStateAndActions",
+    "videoFile": "26-ComponentsStateAndActions", // CHANGED 2026-12-24: keeps its clip number after MCP Apps was removed (owner's decision)
     "docPath": "https://docs.copilotkit.ai/claude-sdk-python/generative-ui/components/state-and-actions",
     "route": "generative-ui/components/state-and-actions",
     "ideFile": "frontend/src/pages/generative-ui/components/state-and-actions/shop-ui.ts",
@@ -431,6 +435,7 @@ export const PAGES = definePages([
     "id": "generative-ui-components-theming",
     "name": "Components · Theming",
     "videoName": "ComponentsTheming",
+    "videoFile": "27-ComponentsTheming", // CHANGED 2026-12-24: keeps its clip number after MCP Apps was removed (owner's decision)
     "docPath": "https://docs.copilotkit.ai/claude-sdk-python/generative-ui/components/theming",
     "route": "generative-ui/components/theming",
     "ideFile": "frontend/src/pages/generative-ui/components/theming/Demo.vue",
@@ -448,6 +453,7 @@ export const PAGES = definePages([
     "id": "generative-ui-components-transports",
     "name": "Components · Transports",
     "videoName": "ComponentsTransports",
+    "videoFile": "28-ComponentsTransports", // CHANGED 2026-12-24: keeps its clip number after MCP Apps was removed (owner's decision)
     "docPath": "https://docs.copilotkit.ai/claude-sdk-python/generative-ui/components/transports",
     "route": "generative-ui/components/transports",
     "ideFile": "frontend/src/pages/generative-ui/components/transports/Demo.vue",
@@ -467,6 +473,7 @@ export const PAGES = definePages([
     "id": "generative-ui-components-markdown-mode",
     "name": "Components · Markdown mode",
     "videoName": "ComponentsMarkdownMode",
+    "videoFile": "29-ComponentsMarkdownMode", // CHANGED 2026-12-24: keeps its clip number after MCP Apps was removed (owner's decision)
     "docPath": "https://docs.copilotkit.ai/claude-sdk-python/generative-ui/components/markdown-mode",
     "route": "generative-ui/components/markdown-mode",
     "ideFile": "frontend/src/pages/generative-ui/components/markdown-mode/Demo.vue",
@@ -484,6 +491,7 @@ export const PAGES = definePages([
     "id": "generative-ui-components-from-a2ui",
     "name": "Components · Adopt from A2UI",
     "videoName": "ComponentsFromA2UI",
+    "videoFile": "30-ComponentsFromA2UI", // CHANGED 2026-12-24: keeps its clip number after MCP Apps was removed (owner's decision)
     "docPath": "https://docs.copilotkit.ai/claude-sdk-python/generative-ui/components/from-a2ui",
     "route": "generative-ui/components/from-a2ui",
     "ideFile": "frontend/src/pages/generative-ui/components/from-a2ui/app-ui.ts",
@@ -498,6 +506,87 @@ export const PAGES = definePages([
     "waitAfterPromptMs": 4000,
     // CHANGED: the React repo's SLOW timeouts for these pages: a run carries the whole catalog and guide.
     "timeouts": {"replyStartMs": 180000, "replyStreamMs": 120000}
+  },
+  // ADDED 2026-12-24 (owner's decision): five Backend pages, out of the QA-RULES §9 exclusion.
+  // Appended after the existing pages and numbered 31-35, so no earlier clip changes number.
+  {
+    "id": "backend-copilot-runtime",
+    "name": "Copilot Runtime",
+    "videoName": "CopilotRuntime",
+    "videoFile": "31-CopilotRuntime",
+    "docPath": "backend/copilot-runtime",
+    "route": "backend/copilot-runtime",
+    "ideFile": "frontend/runtime/endpoints/section-f-runtime.ts",
+    "startLine": 28,
+    "endLine": 46,
+    "extraTabs": [
+      {"filePath": "frontend/src/pages/backend/copilot-runtime/Demo.vue", "startLine": 29, "endLine": 31},
+      {"filePath": "frontend/src/pages/backend/copilot-runtime/Demo.vue", "startLine": 94, "endLine": 105}
+    ],
+    "prompt": "Reply in one short sentence: which agent key answered you?",
+    "prompts": ["Reply in one short sentence: which agent key answered you?", "Hello from a direct AG-UI connection! Answer in one short sentence."],
+    "waitAfterPromptMs": 3000
+  },
+  {
+    "id": "backend-runtime-endpoints",
+    "name": "Runtime HTTP endpoints",
+    "videoName": "RuntimeHTTPEndpoints",
+    "videoFile": "32-RuntimeHTTPEndpoints",
+    "docPath": "backend/runtime-endpoints",
+    "route": "backend/runtime-endpoints",
+    "ideFile": "frontend/src/pages/backend/runtime-endpoints/Demo.vue",
+    "startLine": 46,
+    "endLine": 97,
+    "extraTabs": [
+      {"filePath": "frontend/runtime/endpoints/section-f-single.ts", "startLine": 10, "endLine": 16}
+    ],
+    "prompt": "(no prompt: the page is raw HTTP against the runtime)",
+    "waitAfterPromptMs": 2000
+  },
+  {
+    "id": "backend-custom-agent",
+    "name": "Use any model router",
+    "videoName": "UseAnyModelRouter",
+    "videoFile": "33-UseAnyModelRouter",
+    "docPath": "backend/custom-agent",
+    "route": "backend/custom-agent",
+    "ideFile": "frontend/runtime/endpoints/section-f-router.ts",
+    "startLine": 32,
+    "endLine": 41,
+    "extraTabs": [
+      {"filePath": "frontend/runtime/endpoints/section-f-router.ts", "startLine": 60, "endLine": 74}
+    ],
+    "prompt": "Name three planets in one short sentence.",
+    "prompts": ["Name three planets in one short sentence.", "Name three oceans in one short sentence."],
+    "waitAfterPromptMs": 3000
+  },
+  {
+    "id": "backend-agent-runner",
+    "name": "AgentRunner and persistence",
+    "videoName": "AgentRunnerAndPersistence",
+    "videoFile": "34-AgentRunnerAndPersistence",
+    "docPath": "backend/agent-runner",
+    "route": "backend/agent-runner",
+    "ideFile": "frontend/runtime/endpoints/section-f-runner.ts",
+    "startLine": 33,
+    "endLine": 55,
+    "extraTabs": [],
+    "prompt": "Remember the codeword PELICAN-42 and confirm it in one line.",
+    "waitAfterPromptMs": 3000
+  },
+  {
+    "id": "backend-ag-ui",
+    "name": "Connect AG-UI agents",
+    "videoName": "ConnectAGUIAgents",
+    "videoFile": "35-ConnectAGUIAgents",
+    "docPath": "backend/ag-ui",
+    "route": "backend/ag-ui",
+    "ideFile": "frontend/src/pages/backend/ag-ui/EventLog.vue",
+    "startLine": 28,
+    "endLine": 57,
+    "extraTabs": [],
+    "prompt": "Roll 3 dice please",
+    "waitAfterPromptMs": 3000
   }
 ]);
 

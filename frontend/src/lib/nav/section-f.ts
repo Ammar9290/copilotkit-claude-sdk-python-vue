@@ -112,9 +112,9 @@ export const runtime: RouteMeta[] = [
     docPath: "backend/runtime-endpoints",
     summary:
       "Every route in the page's multi-route table, called from the browser against a real runtime: info, agent run, connect and stop, the thread routes, inspector-metadata and transcribe. The run response is shown as raw AG-UI events from the Python agent. The same runtime is also mounted in `mode: \"single-route\"`, with a chat that discovers that transport on its own.",
-    status: "partial",
+    status: "working",
     statusNote:
-      "Every route answers. Two differ from the page: on 1.87.0 GET /threads and POST /threads/clear return 403 thread_access_not_configured (\"Listing and clearing threads need a caller identity…\") instead of listing every thread and answering 204. Everything else matches: /info 200, run SSE, connect replay, unknown agent 404, stop 200/400, messages/events/state 200, inspector-metadata 204, transcribe 503, single-route envelope 200.",
+      "Probe 2/2 (2026-12-24): every route answers as the page documents for an in-memory runner without identifyUser: /info 200, run SSE to RUN_FINISHED, connect 200, unknown agent 404, invalid stop body 400, GET /threads 403, messages/events/state 200, inspector-metadata 204, single-route info envelope 200.",
     hasDemo: true,
     agentId: "section-f-runtime-endpoints (key: runtime-endpoints)",
     runtimePath: "/api/copilotkit-section-f-runtime",
@@ -134,11 +134,6 @@ export const runtime: RouteMeta[] = [
     ),
     notes: [
       {
-        title: "Thread list / clear are closed by default on 1.87.0",
-        tone: "warn",
-        html: "The page and the AgentRunner page say that on the in-memory runner <code>GET /threads</code> lists every thread in the process and <code>POST /threads/clear</code> always answers 204. On <code>@copilotkit/runtime@1.87.0</code> both return <b>403</b> <code>thread_access_not_configured</code> unless the runtime has <code>identifyUser</code> or <code>threads: { access: \"open\" }</code>. Neither option appears on the page. The runtime also logs this at startup. Left as the page prescribes.",
-      },
-      {
         title: "Single-route discovery costs one 405",
         tone: "info",
         html: "With <code>use-single-endpoint</code> omitted, the Vue provider first tries <code>GET {base}/info</code>. The single-route mount answers 405 (<code>Method not allowed</code>), and the provider then switches to the <code>POST {\"method\":\"info\"}</code> envelope. The chat works. The 405 shows up once in the console on page load.",
@@ -151,11 +146,11 @@ export const runtime: RouteMeta[] = [
     docPath: "backend/custom-agent",
     summary:
       "BuiltInAgent factory mode, using the page's own code: the AI SDK, TanStack AI and Custom Quick Start tabs, the Custom With Tools example, and the AI SDK reasoning example. Each is registered under its own key and picked in the demo. A raw-event panel shows what each factory streamed.",
-    status: "partial",
+    status: "broken",
     statusNote:
-      "Only the Custom With Tools factory (fixed AG-UI events, no model) completes: getWeather tool call, then \"The weather in San Francisco is 72°F.\" The others fail at run time. AI SDK: \"OpenAI API key is missing…\". TanStack: \"OPENAI_API_KEY is not set…\". Reasoning: \"Anthropic API key is missing…\". Custom: \"fetch failed\" (placeholder host). They need OPENAI_API_KEY / ANTHROPIC_API_KEY in the runtime's environment.",
+      "Probe 2/2 (2026-12-24): the AI SDK Quick Start replies, but the TanStack AI Quick Start fails on every run with RUN_ERROR \"chat() needs a threadId\" (@tanstack/ai 1.11.0, FINDINGS.md #5). Custom posts to the page's placeholder host (fetch failed).",
     hasDemo: true,
-    agentId: "aisdk · tanstack · custom · custom-tools · aisdk-reasoning (BuiltInAgent, Node)",
+    agentId: "aisdk · tanstack · custom · aisdk-tools · custom-tools · aisdk-reasoning (BuiltInAgent, Node)",
     runtimePath: "/api/copilotkit-section-f-router",
     tryIt: {
       prompts: ["What's the weather in San Francisco?"],
@@ -171,11 +166,6 @@ export const runtime: RouteMeta[] = [
         html: "Two samples are kept verbatim, each with a <code>@ts-expect-error</code> explaining why. They run under tsx regardless. (1) AI SDK With Tools: <code>convertToolsToVercelAITools()</code> returns the <code>ToolSet</code> of the <code>ai</code> copy nested under <code>@copilotkit/runtime</code>, which the app's <code>ai@7</code> <code>streamText</code> rejects (\"Property '[schemaSymbol]' is missing\"). (2) TanStack: the installed <code>@tanstack/ai</code> <code>chat()</code> requires a <code>threadId</code> the page's sample does not pass.",
       },
       {
-        title: "Doc sample imports a name it never uses",
-        tone: "info",
-        html: "Every Quick Start tab imports <code>createCopilotRuntimeHandler</code> but then calls <code>createCopilotEndpoint</code>, which is not imported. The page on Runtime HTTP endpoints lists it as a deprecated alias. Here the runtime is mounted by <code>server.ts</code>, so neither is called.",
-      },
-      {
         title: "Model ids are the page's",
         tone: "info",
         html: "<code>openai(\"gpt-6-luna\")</code>, <code>openaiText(\"gpt-6-luna\")</code> and <code>anthropic(\"claude-sonnet-4-6\")</code> are kept as written. The failures above come before the model id is ever checked, because the key lookup runs first.",
@@ -188,9 +178,9 @@ export const runtime: RouteMeta[] = [
     docPath: "backend/agent-runner",
     summary:
       "The page's `MyRunner extends InMemoryAgentRunner`, with the page's bounds (`maxThreads` / `maxRunsPerThread` / `maxBytes`) and `onConcurrentRun: \"supersede\"`. A chat pinned to a thread id can be remounted to show that `connect` replays the history. A second runtime uses `SqliteAgentRunner({ dbPath })`.",
-    status: "partial",
+    status: "working",
     statusNote:
-      "In-memory works: after a remount, connect replays the thread, /threads/:id/messages returns it, MyRunner logs run/connect, and supersede aborts the first run (\"This operation was aborted\", code abort). SqliteAgentRunner is broken: \"Cannot find package 'better-sqlite3' imported from …/@copilotkit/sqlite-runner/dist/sqlite-runner.mjs\". The peer dependency is not installed.",
+      "Probe 2/2 (2026-12-24): after a remount with the same threadId, connect replays the thread and GET /threads/:id/messages returns it. SqliteAgentRunner loads now that better-sqlite3 is installed as the page says; ./data has to exist for its dbPath (ADDED mkdirSync).",
     hasDemo: true,
     agentId: "section-f-agent-runner (key: default)",
     runtimePath: "/api/copilotkit-section-f-runner",
@@ -206,11 +196,6 @@ export const runtime: RouteMeta[] = [
       "frontend/runtime/endpoints/section-f-sqlite.ts",
     ),
     notes: [
-      {
-        title: "SqliteAgentRunner: peer dependency missing",
-        tone: "warn",
-        html: "<code>@copilotkit/sqlite-runner@1.87.0</code> is installed, but its peer <code>better-sqlite3</code> is not, and the package imports it statically. Importing the runner therefore fails at module load. The endpoint imports it dynamically and answers 503 with the real error (NOT DOC CODE wrapper), so the rest of the runtime still starts. Fix: <code>npm install better-sqlite3</code>, plus its native build, which the install policy may block.",
-      },
       {
         title: "Limits are process-global",
         tone: "info",
